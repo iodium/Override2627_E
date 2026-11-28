@@ -569,6 +569,17 @@ void JADum(int count){
     pros::delay(400);
 }
 
+std::vector<double> customDist(double x, double y, double distLess) {
+    double cx = chassis.getPose().x;
+    double cy = chassis.getPose().y;
+    double theta = (90 - chassis.getPose().theta) * M_PI / 180;
+    double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
+    double drivex = (hyp - distLess) * cos(theta);
+    double drivey = (hyp - distLess) * sin(theta);
+    std::vector<double> p = {cx + drivex, cy + drivey};
+    return p;
+} 
+
 void skills(bool redTeam) {
     chassis.setPose(0, -61.515, 0);
 
@@ -618,6 +629,7 @@ void skills(bool redTeam) {
     while (clawSensor.get() > 60) {
 
     }
+    
     claw.extend(); // grabs second pin/cup
     chassis.waitUntilDone();
 
@@ -639,27 +651,43 @@ void skills(bool redTeam) {
     pros::delay(300);
     claw.retract(); // score second pin/cup
     pros::delay(200);
-    waitLift(135);
     
-    chassis.moveToPoint(24.01, -21, 1250, {.forwards = false});
+    chassis.moveToPoint(20.4, -20.4, 1250, {.forwards = false});
     chassis.waitUntilDone();
-    // // RESET
-    // Dx = getResetDistance(rightSensor, 3, chassis.getPose().theta);
-    // x = Dx - 70;
-    // if (20 < x < 28) {
-    //     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
-    // }
+    
+    chassis.turnToHeading(20, 600);
+    pros::delay(700);
+    
+    // RESET
+    Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
+    y = -70 + Dy;
+    double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+    double x = 70 - Dx;
 
-    chassis.turnToPoint(46, -42.5, 700, {.minSpeed = 10});
+   // uint32_t specialStartTime = pros::millis();
+    // while(  ((16 > x || x > 21) || (-14 < y || y < -19))  && (pros::millis() - specialStartTime < 300)) {
+    //     Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
+    //     y = -70 + Dy;
+    //     Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+    //     x = 70 - Dx;
+    // }
+    chassis.setPose(x, y, chassis.getPose().theta);
+    pros::lcd::print(0, "X:%.2f Y:%.2f T:%.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    pros::delay(100);
+
+    chassis.turnToPoint(47, -47, 700, {.minSpeed = 10});
     lift.move_absolute(50, 127);
     chassis.waitUntilDone();
+    
+    //pros::delay(100000000000);
     // //RESET
     // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
     // y = -70 + Dy;
     //chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    chassis.moveToPoint(46, -42.5, 1300, {.maxSpeed = 60});
+    
+    chassis.moveToPoint(customDist(47, -47, 8)[0], customDist(47, -47, 8)[1], 1800, {.maxSpeed = 50});
 
-    while (clawSensor.get() > 45) { 
+    while (clawSensor.get() > 50) { 
 
     }
 
@@ -669,15 +697,15 @@ void skills(bool redTeam) {
     lift.move_absolute(600, 127);
     pros::delay(300);
 
-    chassis.turnToPoint(30.5, -47.655, 600, {.maxSpeed = 127, .minSpeed = 40});
-    chassis.moveToPoint(30.5, -47.655, 600, {.maxSpeed = 127});
+    chassis.turnToPoint(27.764, -44, 700, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.moveToPoint(27.75, -44, 700, {.maxSpeed = 127});
     chassis.waitUntilDone();
 
     lift.move_absolute(400, 127);
 
     // RESET
-    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    double x = 70 - Dx;
+    Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    x = 70 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
     pros::delay(400);
