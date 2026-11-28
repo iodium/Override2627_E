@@ -675,7 +675,7 @@ void skills(bool redTeam) {
     pros::lcd::print(0, "X:%.2f Y:%.2f T:%.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     pros::delay(100);
 
-    chassis.turnToPoint(47, -47, 700, {.minSpeed = 10});
+    chassis.turnToPoint(47, -46, 700, {.minSpeed = 10});
     lift.move_absolute(50, 127);
     chassis.waitUntilDone();
     
@@ -685,7 +685,7 @@ void skills(bool redTeam) {
     // y = -70 + Dy;
     //chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
     
-    chassis.moveToPoint(customDist(47, -47, 8)[0], customDist(47, -47, 8)[1], 1800, {.maxSpeed = 50});
+    chassis.moveToPoint(customDist(47, -46, 8)[0], customDist(47, -46, 8)[1], 1800, {.maxSpeed = 50});
 
     while (clawSensor.get() > 50) { 
 
