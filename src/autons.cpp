@@ -572,7 +572,9 @@ void JADum(int count){
 std::vector<double> customDist(double x, double y, double distLess) {
     double cx = chassis.getPose().x;
     double cy = chassis.getPose().y;
-    double theta = (90 - chassis.getPose().theta) * M_PI / 180;
+    
+    double theta = std::atan2(y - cy, x - cx);
+
     double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
     double drivex = (hyp - distLess) * cos(theta);
     double drivey = (hyp - distLess) * sin(theta);
@@ -652,44 +654,31 @@ void skills(bool redTeam) {
     claw.retract(); // score second pin/cup
     pros::delay(200);
     
-    chassis.moveToPoint(20.4, -20.4, 1250, {.forwards = false});
+    chassis.moveToPoint(20.4, -20.4, 1250, {.forwards = false}); // back out of goal
     chassis.waitUntilDone();
     
-    chassis.turnToHeading(20, 600);
+    chassis.turnToHeading(20, 600); // turn to heading to set up for reset (because we only have sensors on the right and back sides for now)
     pros::delay(700);
     
     // RESET
-    Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
+    Dy = getResetDistance(backSensor, 2, chassis.getPose().theta); // get current y value (variables were declared before this)
     y = -70 + Dy;
-    double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+    double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta); // get current x value
     double x = 70 - Dx;
 
-   // uint32_t specialStartTime = pros::millis();
-    // while(  ((16 > x || x > 21) || (-14 < y || y < -19))  && (pros::millis() - specialStartTime < 300)) {
-    //     Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
-    //     y = -70 + Dy;
-    //     Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
-    //     x = 70 - Dx;
-    // }
-    chassis.setPose(x, y, chassis.getPose().theta);
-    pros::lcd::print(0, "X:%.2f Y:%.2f T:%.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-    pros::delay(100);
+    chassis.setPose(x, y, chassis.getPose().theta); // reset
 
-    chassis.turnToPoint(47, -47, 700, {.minSpeed = 10});
-    lift.move_absolute(50, 127);
+    chassis.turnToPoint(48, -46, 700); // turn to pin/cup to grab it
     chassis.waitUntilDone();
-    
-    //pros::delay(100000000000);
-    // //RESET
-    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // y = -70 + Dy;
-    //chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    
-    chassis.moveToPoint(customDist(47, -47, 8)[0], customDist(47, -47, 8)[1], 1800, {.maxSpeed = 50});
 
-    while (clawSensor.get() > 50) { 
+    pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    
+    //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
+    chassis.moveToPoint(customDist(48, -46, 8)[0], customDist(48, -46, 8)[1], 1800, {.maxSpeed = 75});
+    lift.move_absolute(0, 127);
 
-    }
+    while (clawSensor.get() > 50) { // placeholder code to grab the pin using distance sensor
+    } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
 
     claw.extend(); //grab 3rd pin
     chassis.waitUntilDone();
