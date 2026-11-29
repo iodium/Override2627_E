@@ -9,6 +9,7 @@ extern pros::ADIPneumatics claw;
 extern pros::ADIPneumatics doinker;
 
 extern pros::v5::Distance clawSensor;
+extern Sensor frontSensor;
 
 extern Sensor rightSensor;
 extern Sensor backSensor;

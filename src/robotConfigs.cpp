@@ -27,7 +27,7 @@ pros::v5::Optical colorSensor(12);
 
 // define claw sensor
 pros::v5::Distance clawSensor(15);
-
+Sensor frontSensor{clawSensor, 4.75,0,0};
 pros::v5::Distance rightMountedSensor(18);
 Sensor rightSensor{rightMountedSensor, -7.5, 5, 90};
 

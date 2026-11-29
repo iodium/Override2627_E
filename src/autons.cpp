@@ -572,7 +572,9 @@ void JADum(int count){
 std::vector<double> customDist(double x, double y, double distLess) {
     double cx = chassis.getPose().x;
     double cy = chassis.getPose().y;
-    double theta = (90 - chassis.getPose().theta) * M_PI / 180;
+    
+    double theta = std::atan2(y - cy, x - cx);
+
     double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
     double drivex = (hyp - distLess) * cos(theta);
     double drivey = (hyp - distLess) * sin(theta);
@@ -636,8 +638,8 @@ void skills(bool redTeam) {
     lift.move_absolute(405, 127);
     pros::delay(300);
 
-    chassis.turnToPoint(23.5, -40.078, 600);
-    chassis.moveToPoint(23.5, -40.078, 800);
+    chassis.turnToPoint(22.8, -40.8, 600);
+    chassis.moveToPoint(22.8, -40.8, 800);
     chassis.waitUntilDone();
     
     // RESET - declaration of dx and x
@@ -652,44 +654,34 @@ void skills(bool redTeam) {
     claw.retract(); // score second pin/cup
     pros::delay(200);
     
-    chassis.moveToPoint(20.4, -20.4, 1250, {.forwards = false});
+    chassis.moveToPoint(21.774, -32.046, 1250, {.forwards = false}); // back out of goal
     chassis.waitUntilDone();
     
-    chassis.turnToHeading(20, 600);
-    pros::delay(700);
+    // chassis.turnToHeading(20, 600); // turn to heading to set up for reset (because we only have sensors on the right and back sides for now)
+    // pros::delay(700);
     
-    // RESET
-    Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
+    // // RESET
+    // Dy = getResetDistance(frontSensor, 2, chassis.getPose().theta); // get current y value (variables were declared before this)
+    // y = -45 + Dy;
+    // double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta); // get current x value
+    // double x = 70 - Dx;
+
+    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta); // reset
+
+    chassis.turnToPoint(46.8, -47.1, 700); // turn to pin/cup to grab it
+    chassis.waitUntilDone();
+    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
     y = -70 + Dy;
-    double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
-    double x = 70 - Dx;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
 
-   // uint32_t specialStartTime = pros::millis();
-    // while(  ((16 > x || x > 21) || (-14 < y || y < -19))  && (pros::millis() - specialStartTime < 300)) {
-    //     Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
-    //     y = -70 + Dy;
-    //     Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
-    //     x = 70 - Dx;
-    // }
-    chassis.setPose(x, y, chassis.getPose().theta);
-    pros::lcd::print(0, "X:%.2f Y:%.2f T:%.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-    pros::delay(100);
-
-    chassis.turnToPoint(47, -46, 700, {.minSpeed = 10});
-    lift.move_absolute(50, 127);
-    chassis.waitUntilDone();
+    pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     
-    //pros::delay(100000000000);
-    // //RESET
-    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // y = -70 + Dy;
-    //chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    
-    chassis.moveToPoint(customDist(47, -46, 8)[0], customDist(47, -46, 8)[1], 1800, {.maxSpeed = 50});
+    //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
+    chassis.moveToPoint(customDist(46.8, -46, 4.5)[0], customDist(46.8, -46, 4.5)[1], 1800, {.maxSpeed = 75});
+    lift.move_absolute(0, 127);
 
-    while (clawSensor.get() > 50) { 
-
-    }
+    while (clawSensor.get() > 50) { // placeholder code to grab the pin using distance sensor
+    } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
 
     claw.extend(); //grab 3rd pin
     chassis.waitUntilDone();
@@ -704,8 +696,8 @@ void skills(bool redTeam) {
     lift.move_absolute(400, 127);
 
     // RESET
-    Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    x = 70 - Dx;
+    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    double x = 70 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
     pros::delay(400);
