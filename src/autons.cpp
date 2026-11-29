@@ -606,40 +606,49 @@ void skills(bool redTeam) {
     waitLift(270);
     lift.move_absolute(135, 127);
     pros::delay(500);
-
+    pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     claw.retract(); // open the claw to drop the pin
     pros::delay(300);
+
+    // RESET
+    // double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    // double y = -70 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+
+    chassis.moveToPoint(6.824, -53.227, 750, {.forwards = false, .maxSpeed = 80}); // back out from goal
+    pros::delay(750);
+    lift.move_absolute(0, 127); // lower now instead of after the turn
 
     // RESET
     double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
     double y = -70 + Dy;
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-    chassis.moveToPoint(6.824, -53.227, 750, {.forwards = false, .maxSpeed = 127}); // back out from goal
+    
+    chassis.turnToPoint(24, -23.3, 700, {.maxSpeed = 80}); // turn to 2nd pin/cup
     chassis.waitUntilDone();
-    lift.move_absolute(0, 127); // lower now instead of after the turn
+    pros::delay(20);
+    pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
     // RESET
-    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
     y = -70 + Dy;
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-
     
-    chassis.turnToPoint(20.647, -29.354, 800, {.maxSpeed = 127, .minSpeed = 50, .earlyExitRange = 4});
-    chassis.moveToPoint(20.647, -29.354, 1000, {.maxSpeed = 70});
+    chassis.moveToPoint(customDist(24, -23.3, 4.75)[0], customDist(24, -23.3, 4.75)[1], 1000, {.maxSpeed = 70});
     
     while (clawSensor.get() > 60) {
 
     }
     
-    claw.extend(); // grabs second pin/cup
-    chassis.waitUntilDone();
+    claw.extend(); // grab 2nd pin/cup
+    pros::delay(200);
 
     lift.move_absolute(405, 127);
-    pros::delay(300);
+    pros::delay(200);
 
-    chassis.turnToPoint(22.8, -40.8, 600);
-    chassis.moveToPoint(22.8, -40.8, 800);
+    chassis.turnToPoint(23.545, -47.375, 700); // turn to goal
+    chassis.moveToPoint(customDist(23.545, -47.375, 5)[0], customDist(23.545, -47.375, 5)[1], 800);
     chassis.waitUntilDone();
     
     // RESET - declaration of dx and x
@@ -650,11 +659,11 @@ void skills(bool redTeam) {
     // }
     
     lift.move_absolute(135, 127);
-    pros::delay(300);
-    claw.retract(); // score second pin/cup
+    pros::delay(200);
+    claw.retract(); // score 2nd pin/cup
     pros::delay(200);
     
-    chassis.moveToPoint(21.774, -32.046, 1250, {.forwards = false}); // back out of goal
+    chassis.moveToPoint(21.774, -32.046, 800, {.forwards = false}); // back out of goal
     chassis.waitUntilDone();
     
     // chassis.turnToHeading(20, 600); // turn to heading to set up for reset (because we only have sensors on the right and back sides for now)
@@ -668,8 +677,8 @@ void skills(bool redTeam) {
 
     chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta); // reset
 
-    chassis.turnToPoint(46.8, -47.1, 700); // turn to pin/cup to grab it
-    chassis.waitUntilDone();
+    chassis.turnToPoint(46.8, -46.8, 350); // turn to 3rd pin/cup
+    pros::delay(350);
     Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
     y = -70 + Dy;
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
@@ -677,20 +686,20 @@ void skills(bool redTeam) {
     pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     
     //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-    chassis.moveToPoint(customDist(46.8, -46, 4.5)[0], customDist(46.8, -46, 4.5)[1], 1800, {.maxSpeed = 75});
+    chassis.moveToPoint(customDist(46.8, -46.8, 4)[0], customDist(46.8, -46.8, 4)[1], 1800, {.maxSpeed = 75});
     lift.move_absolute(0, 127);
 
     while (clawSensor.get() > 50) { // placeholder code to grab the pin using distance sensor
     } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
 
-    claw.extend(); //grab 3rd pin
-    chassis.waitUntilDone();
+    claw.extend(); // grab 3rd pin/cup
+    pros::delay(200);
 
     lift.move_absolute(600, 127);
-    pros::delay(300);
+    pros::delay(200);
 
-    chassis.turnToPoint(27.764, -44, 700, {.maxSpeed = 127, .minSpeed = 10});
-    chassis.moveToPoint(27.75, -44, 700, {.maxSpeed = 127});
+    chassis.turnToPoint(23.545, -47.375, 700, {.maxSpeed = 100, .minSpeed = 10});
+    chassis.moveToPoint(customDist(23.545, -47.375, 5)[0], customDist(23.545, -47.375, 5)[1], 700, {.maxSpeed = 127});
     chassis.waitUntilDone();
 
     lift.move_absolute(400, 127);
@@ -704,9 +713,9 @@ void skills(bool redTeam) {
     claw.retract();
     pros::delay(200);
     for (int i = 0; i < 2; i++) {
-        chassis.moveToPoint(58, -47.655, 1300, {.forwards = false});
+        chassis.moveToPoint(57, -47.655, 1200, {.forwards = false, .maxSpeed = 80});
         lift.move_absolute(0, 127);
-        pros::delay(1300);
+        pros::delay(1200);
         //chassis.waitUntilDone();
         
         // RESET
@@ -714,28 +723,28 @@ void skills(bool redTeam) {
         x = 70 - Dx;
         chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
-        chassis.turnToHeading(180, 600);
+        chassis.turnToHeading(180, 500);
         
-        chassis.moveToPoint(58, -66.871, 1000); // drive into loader
+        chassis.moveToPoint(57, -66.871, 800, {.maxSpeed = 90}); // drive into loader
         chassis.waitUntilDone();
         claw.extend(); // grab match load
         pros::delay(400);
 
-        chassis.setPose(58, -61, 180);
+        chassis.setPose(59, -60, 180);
         
         lift.move_absolute(135, 127);
-        chassis.moveToPoint(58, -47, 800, {.forwards = false}); // back out from loader
+        chassis.moveToPoint(57, -47, 800, {.forwards = false}); // back out from loader
         pros::delay(400);
         lift.move_absolute(840+i*180, 127); // raise lift enough to score
         
-        chassis.turnToPoint(30.178, -47, 700); // turn to goal
+        chassis.turnToPoint(23.545, -46.7, 500); // turn to goal
         chassis.waitUntilDone();
         // RESET
         Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
         x = 70 - Dx;
         chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
         
-        chassis.moveToPoint(28.178, -47, 1000, {.maxSpeed = 60}); // move to goal
+        chassis.moveToPoint(customDist(23.545, -46.7, 4)[0], customDist(23.545, -46.7, 4)[1], 1300, {.maxSpeed = 60}); // move to goal
         chassis.waitUntilDone();
         pros::delay(100);
         lift.move_absolute(580+i*180, 127);
@@ -743,7 +752,100 @@ void skills(bool redTeam) {
         claw.retract(); // release pin onto goal
         pros::delay(200);
     }
+    for (int i = 0; i < 4; i++) { // loop for far alliance goal
+        chassis.moveToPoint(57, -47.655, 1200, {.forwards = false, .maxSpeed = 80}); //back out of goal
+        lift.move_absolute(0, 127);
+        pros::delay(1200);
+        //chassis.waitUntilDone();
+        
+        // RESET
+        if (i==0) {
+        Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+        x = 70 - Dx;
+        chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+        } else {
+             Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+            x = 70 - Dx;
+            chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+        }
+        chassis.turnToHeading(180, 550);
+        
+        chassis.moveToPoint(57, -66.871, 800); // drive into loader
+        chassis.waitUntilDone();
+        claw.extend(); // grab match load
+        pros::delay(400);
+
+        chassis.setPose(59, -60, 180);
+        
+        lift.move_absolute(150, 127);
+        chassis.moveToPoint(57, -47, 800, {.forwards = false}); // back out from loader
+        chassis.waitUntilDone();
+        lift.move_absolute(270+160*i, 127);
+   
+        chassis.turnToPoint(47.022, -23.602, 600); // turn to goal
+        chassis.waitUntilDone();
+        waitLift(270+180*i);
+        // RESET
+        Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+        x = 70 - Dx;
+        chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+        
+        chassis.moveToPoint(customDist(47.022, -23.602, 3)[0], customDist(47.022, -23.602, 3)[1], 1000, {.maxSpeed = 60}); // move to goal
+        chassis.waitUntilDone();
+        // pros::delay(100);
+        lift.move_absolute(150+i*160, 127);
+        pros::delay(400);
+        claw.retract(); // release pin onto goal
+        pros::delay(200);
+    }
     
+    chassis.moveToPoint(59, -47.655, 1300, {.forwards = false, .maxSpeed = 80}); // back out of goal
+    lift.move_absolute(0, 127);
+    pros::delay(1300);
+    //chassis.waitUntilDone();
+        
+    // RESET
+    Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+    x = 70 - Dx;
+    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+
+    chassis.turnToHeading(180, 600);
+    chassis.moveToPoint(59, -66.871, 1000); // drive into loader
+    chassis.waitUntilDone();
+
+    claw.extend(); // grab single pin (to score on center goal)
+    pros::delay(400);
+
+    chassis.setPose(59, -60, 180);
+
+    chassis.moveToPoint(57.141, 0, 1700, {.forwards = false, .maxSpeed = 80}); // move to toggle
+    lift.move_absolute(170, 127); // raise lift so it doesn't drag on ground
+    pros::delay(1700);
+
+    chassis.turnToPoint(0, chassis.getPose().y, 1000);
+    chassis.moveToPoint(70, 0, 600, {.forwards = false}); // drive into toggle
+
+    startTime = pros::millis(); // code block for flipping toggle (again)
+    toggleDone = false;
+    while (!toggleDone) {
+        toggleDone = autoToggle(redTeam);
+        if (pros::millis() - startTime > 2000) {
+            toggleDone = true;
+        }
+    }
+
+    chassis.moveToPoint(10.969, 17.839, 1200, {.maxSpeed = 90}); // move around the pins surrounding center goal
+    pros::delay(1200);
+    pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    
+    chassis.turnToPoint(0, 0, 700); // turn to center goal
+    lift.move_absolute(540, 127); // raise lift enough to score
+    chassis.moveToPoint(0, 0, 1000, {.maxSpeed = 80}); // move into center goal
+    chassis.waitUntilDone();
+
+    lift.move_absolute(305, 127); // move lift down
+    pros::delay(100);
+    // claw.retract();
 
 }
 
