@@ -625,17 +625,18 @@ void skills(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     
-    chassis.turnToPoint(24, -23.3, 700, {.maxSpeed = 80}); // turn to 2nd pin/cup
+    chassis.turnToPoint(23.5, -23.5, 700, {.maxSpeed = 80}); // turn to 2nd pin/cup
     chassis.waitUntilDone();
     pros::delay(20);
-    pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
     // RESET
     Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
     y = -70 + Dy;
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    
-    chassis.moveToPoint(customDist(24, -23.3, 4.75)[0], customDist(24, -23.3, 4.75)[1], 1000, {.maxSpeed = 70});
+    pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+
+    chassis.moveToPoint(customDist(23.5, -23.5, 4.75)[0], customDist(23.5, -23.5, 4.75)[1], 1000, {.maxSpeed = 70});
     
     while (clawSensor.get() > 60) {
 

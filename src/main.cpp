@@ -176,22 +176,29 @@ void autonomous() {
 	// pid tuning code vvv
 	// chassis.calibrate();
     // set position to x:0, y:0, heading:0
-     // chassis.setPose(0, 0, 0);
+    //  chassis.setPose(0, 0, 0);
     // // // // turn to face heading 90 with a very long timeout
 	// // pros::delay(3000);
     // chassis.turnToHeading(90, 1000);
 	// pros::delay(1000);
-	// pros::lcd::print(0, "Theta: %.5f", chassis.getPose().theta); // x
-	// pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x
-	// pros::lcd::print(2, "Y: %.5f", chassis.getPose().y); // x
+	// pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+
+	// // pros::lcd::print(0, "Theta: %.5f", chassis.getPose().theta); // x
+	// // pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x
+	// // pros::lcd::print(2, "Y: %.5f", chassis.getPose().y); // x
 
 	// //chassis.setPose(0, 10, 180);
 
-	
+	// chassis.setPose(0, 0, 0);
 	// pros::delay(1000);
 
-	// chassis.turnToHeading(270, 1000); // should only turn 90 deg
+	// // chassis.turnToHeading(270, 1000); // should only turn 90 deg
+	// // pros::delay(1000);
+	// //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+	// chassis.turnToHeading(-90, 1000);
 	// pros::delay(1000);
+	// pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+
 	// pros::lcd::print(3, "Theta: %.5f", chassis.getPose().theta); // x
 	// pros::lcd::print(4, "X: %.5f", chassis.getPose().x); // x
 	// pros::lcd::print(5, "Y: %.5f", chassis.getPose().y); // x
