@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <numeric>
+#include <map>
 
 std::string_view s = "s";
 
@@ -676,19 +677,48 @@ void skills(bool redTeam) {
     // double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta); // get current x value
     // double x = 70 - Dx;
 
+
+    // OLD CODE VVV (BAD)
+
+    // chassis.turnToPoint(46.8, -46.8, 350); // turn to 3rd pin/cup
+    // pros::delay(350);
+    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
+    // y = -70 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
+
+    // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    
+    // //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
+    // chassis.moveToPoint(customDist(46.8, -46.8, 4)[0], customDist(46.8, -46.8, 4)[1], 1800, {.maxSpeed = 75});
+    // lift.move_absolute(0, 127);
+
     chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta); // reset
 
-    chassis.turnToPoint(46.8, -46.8, 350); // turn to 3rd pin/cup
-    pros::delay(350);
-    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
-    y = -70 + Dy;
-    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
+    // ATTEMPT AT BETTER ALIGNMENT
 
-    pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.turnToHeading(120, 1200, {.maxSpeed = 60});
+    double distToCup = 34.4;
+    double target;
+    std::map<double, double> readings;
+
+    while (chassis.getPose().theta > 120) {
+        double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
+        if (std::fabs(currentDist - distToCup) < 5) {
+            readings[chassis.getPose().theta] = currentDist;
+        }
+        pros::delay(10);
+    }
+
+    if (!readings.empty()) {
+        auto [minHeading, firstDist] = *readings.begin();
+        auto [maxHeading, lastDist] = *readings.rbegin();
+
+        target = (minHeading + maxHeading) / 2;
+    }
+
+    chassis.turnToHeading(target, 600);
+
     
-    //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-    chassis.moveToPoint(customDist(46.8, -46.8, 4)[0], customDist(46.8, -46.8, 4)[1], 1800, {.maxSpeed = 75});
-    lift.move_absolute(0, 127);
 
     while (clawSensor.get() > 50) { // placeholder code to grab the pin using distance sensor
     } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
