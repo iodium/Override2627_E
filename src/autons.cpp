@@ -45,7 +45,7 @@ void left4pinFaster(bool redTeam) {
     }
 
     // drive to alliance goal
-    chassis.moveToPoint(19.786, -49.161,  1100, {.maxSpeed = 75});
+    chassis.moveToPoint(19.786, -49.161,  1100, {.maxSpeed = 70});
     chassis.waitUntilDone();
 
     // first pin score (unchanged)
@@ -71,9 +71,9 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn hands off to the drive within 10 deg
-    chassis.turnToPoint(15.013, -60, 750, {.minSpeed = 30, .earlyExitRange = 4});
-    chassis.moveToPoint(15.013, -60, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
-    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 800, {.maxSpeed = 127}); // swing to put claw around cup
+    chassis.turnToPoint(14.2, -58.5, 750, {.minSpeed = 30, .earlyExitRange = 1});
+    chassis.moveToPoint(14.2, -58.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
+    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 700, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
 
@@ -132,9 +132,9 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> swing setup drive
-    chassis.turnToPoint(-14.882, -60.6, 800, {.minSpeed = 30, .earlyExitRange = 2});
-    chassis.moveToPoint(-14.882,-60.6, 800, {.maxSpeed = 127, .minSpeed = 10});
-    chassis.swingToHeading(180, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
+    chassis.turnToPoint(-14, -58.5, 800, {.minSpeed = 30, .earlyExitRange = 2});
+    chassis.moveToPoint(-14,-58.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
      
@@ -640,7 +640,7 @@ void skills(bool redTeam) {
     // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     
-    chassis.turnToPoint(19, -23.5, 700, {.maxSpeed = 100}); // turn to 2nd pin/cup
+    chassis.turnToPoint(19, -23.5, 700, {.maxSpeed = 110}); // turn to 2nd pin/cup
     chassis.waitUntilDone();
     pros::delay(20);
     //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
@@ -651,8 +651,9 @@ void skills(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
     //pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-    chassis.moveToPoint(customDist(19, -23.5, 10)[0], customDist(19, -23.5, 10)[1], 700, {.maxSpeed = 110});
+    chassis.moveToPoint(customDist(19, -23.5, 9)[0], customDist(19, -23.5, 9)[1], 700, {.maxSpeed = 110});
     chassis.waitUntilDone();
+    pros::delay(100);
     right_mg.move(-30);
     left_mg.move(30);
     double distToCup = 6;
@@ -667,10 +668,10 @@ void skills(bool redTeam) {
         }
         pros::delay(7);
     }
+    pros::delay(75);
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    pros::delay(0);
     right_mg.move(0);
     left_mg.move(0);
     pros::delay(200);
@@ -678,9 +679,9 @@ void skills(bool redTeam) {
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     clawTimeout = pros::millis();
 
-    driveForward(9.5, 1000, 30);
+    driveForward(9, 1000, 30);
 
-    while (clawSensor.get() >  25 && pros::millis() - clawTimeout < 1100){
+    while (clawSensor.get() >  30 && pros::millis() - clawTimeout < 1100){
 
     }
     
@@ -691,7 +692,7 @@ void skills(bool redTeam) {
     lift.move_absolute(405, 127);
     pros::delay(200);
 
-    chassis.turnToPoint(23.545, -47.375, 700); // turn to goal
+    chassis.turnToPoint(23.545, -47.375, 700, {.maxSpeed = 80}); // turn to goal
     chassis.moveToPoint(customDist(23.545, -47.375, 5.5)[0], customDist(23.545, -47.375, 5.5)[1], 800, {.maxSpeed = 80});
     chassis.waitUntilDone();
     
@@ -757,14 +758,14 @@ void skills(bool redTeam) {
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    pros::delay(50);
+    pros::delay(95);
     right_mg.move(0);
     left_mg.move(0);
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     clawTimeout = pros::millis();
-    driveForward(9, 1000, 30);
+    driveForward(8.5, 1000, 50);
     // double minHeading = readings.begin()->first; 
     // double maxHeading = readings.rbegin()->first; 
 
@@ -882,7 +883,7 @@ void skills(bool redTeam) {
         lift.move_absolute(150, 127);
         chassis.moveToPoint(57, -47, 800, {.forwards = false}); // back out from loader
         chassis.waitUntilDone();
-        lift.move_absolute(270+160*i, 127);
+        lift.move_absolute(270+210*i, 127);
    
         chassis.turnToPoint(47.022, -23.602, 600); // turn to goal
         chassis.waitUntilDone();
@@ -895,10 +896,15 @@ void skills(bool redTeam) {
         chassis.moveToPoint(customDist(47.022, -23.602, 3)[0], customDist(47.022, -23.602, 3)[1], 1000, {.maxSpeed = 60}); // move to goal
         chassis.waitUntilDone();
         // pros::delay(100);
-        lift.move_absolute(150+i*160, 127);
+        lift.move_absolute(150+i*200, 127);
         pros::delay(400);
         claw.retract(); // release pin onto goal
-        pros::delay(200);
+        if (i == 0) {
+            pros::delay(100);
+            lift.move_absolute(200, 127);
+        }
+
+        pros::delay(100);
     }
     
     chassis.moveToPoint(59, -47.655, 1000, {.forwards = false, .maxSpeed = 100}); // back out of goal
@@ -920,12 +926,12 @@ void skills(bool redTeam) {
 
     chassis.setPose(59, -60, 180);
 
-    chassis.moveToPoint(57.141, 0, 1400, {.forwards = false, .maxSpeed = 100}); // move to toggle
+    chassis.moveToPoint(57.141, -2, 1400, {.forwards = false, .maxSpeed = 100}); // move to toggle
     lift.move_absolute(170, 127); // raise lift so it doesn't drag on ground
     pros::delay(1700);
 
     chassis.turnToPoint(0, chassis.getPose().y, 600);
-    chassis.moveToPoint(chassis.getPose().x+7, chassis.getPose().y, 700, {.forwards = false});
+    chassis.moveToPoint(chassis.getPose().x+10, chassis.getPose().y, 700, {.forwards = false}); // drive into toggle
 
     chassis.waitUntilDone();
     startTime = pros::millis(); // code block for flipping toggle (again)
@@ -937,13 +943,13 @@ void skills(bool redTeam) {
         }
     }
 
-    chassis.moveToPoint(13.969, 17.839, 1200, {.maxSpeed = 90}); // move around the pins surrounding center goal
+    chassis.moveToPoint(13.969, -17.839, 1200, {.maxSpeed = 90}); // move around the pins surrounding center goal
     pros::delay(1200);
     //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     
-    chassis.turnToPoint(0, -2, 700); // turn to center goal
+    chassis.turnToPoint(0, 1, 700); // turn to center goal
     lift.move_absolute(540, 127); // raise lift enough to score
-    chassis.moveToPoint(0, -2, 1000, {.maxSpeed = 80}); // move into center goal
+    chassis.moveToPoint(0, 2, 1000, {.maxSpeed = 80}); // move into center goal
     chassis.waitUntilDone();
 
     lift.move_absolute(305, 127); // move lift down

@@ -130,7 +130,7 @@ void competition_initialize() {}
 void autonomous() {
 	doinker.retract();
 	skills(true);
-	//left4pinFaster(true);
+	// left4pinFaster(true);
 
 
 
