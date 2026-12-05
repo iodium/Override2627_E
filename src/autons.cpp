@@ -692,7 +692,7 @@ void skills(bool redTeam) {
     pros::delay(200);
 
     chassis.turnToPoint(23.545, -47.375, 700); // turn to goal
-    chassis.moveToPoint(customDist(23.545, -47.375, 5)[0], customDist(23.545, -47.375, 5)[1], 800);
+    chassis.moveToPoint(customDist(23.545, -47.375, 5.5)[0], customDist(23.545, -47.375, 5.5)[1], 800, {.maxSpeed = 80});
     chassis.waitUntilDone();
     
     // RESET - declaration of dx and x
@@ -924,8 +924,9 @@ void skills(bool redTeam) {
     lift.move_absolute(170, 127); // raise lift so it doesn't drag on ground
     pros::delay(1700);
 
-    chassis.turnToPoint(0, chassis.getPose().y, 1000);
-    chassis.moveToPoint(70, 0, 600, {.forwards = false}); // drive into toggle
+    chassis.turnToPoint(0, chassis.getPose().y, 600);
+    chassis.moveToPoint(chassis.getPose().x+7, chassis.getPose().y, 700, {.forwards = false});
+
     chassis.waitUntilDone();
     startTime = pros::millis(); // code block for flipping toggle (again)
     toggleDone = false;
