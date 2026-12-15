@@ -12,6 +12,7 @@ const char* currentMode = "initialize";
 bool autoToggleOn;
 bool wantRedToggle;
 bool autoClawOn;
+bool clawOn = false;
 long lastToggle = 0;
 
 /**
@@ -278,12 +279,20 @@ void opcontrol() {
 			autoToggleOn = !autoToggleOn;
 			wantRedToggle = false;
 		}
+
+		// controls ratchet claw
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-			claw.toggle();
-			autoClawOn = false;
+			if (clawOn) { // if claw is on, turn it off
+				claw.move(0);
+			}
+			else { // if claw is off, turn it on
+				claw.move(127);
+			}
+			clawOn = !clawOn; // switch state of clawOn
 		}
+
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-			autoClawOn = true;
+			
 		}
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
 			doinker.toggle();
