@@ -129,8 +129,8 @@ void competition_initialize() {}
  */
 void autonomous() {
 	doinker.retract();
-	skills(true);
-	// left4pinFaster(true);
+	//skills(true);
+	left4pinFaster(false);
 
 
 
@@ -237,6 +237,8 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+	currentMode = "opcontrol";
+
 	currentMode = "opcontrol";
 	autoToggleOn = false;
 	wantRedToggle = true;

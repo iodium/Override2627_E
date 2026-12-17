@@ -71,8 +71,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn hands off to the drive within 10 deg
-    chassis.turnToPoint(14.2, -58.5, 750, {.minSpeed = 30, .earlyExitRange = 1});
-    chassis.moveToPoint(14.2, -58.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
+    chassis.turnToPoint(15.3, -59.5, 750, {.minSpeed = 30, .earlyExitRange = 1});
+    chassis.moveToPoint(15.3, -59.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
     chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 700, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
@@ -105,8 +105,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> drive
-    chassis.turnToPoint(19.76, -49, 500, {.minSpeed = 30, .earlyExitRange = 10});
-    chassis.moveToPoint(19.76, -49, 600, {.maxSpeed = 60}); // move to 2nd claw for scoring
+    chassis.turnToPoint(19.76, -50, 600, {.minSpeed = 30});
+    chassis.moveToPoint(19.76, -50, 600, {.maxSpeed = 60}); // move to 2nd claw for scoring
     chassis.waitUntilDone();
 
     // RESET
@@ -132,8 +132,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> swing setup drive
-    chassis.turnToPoint(-14, -58.5, 800, {.minSpeed = 30, .earlyExitRange = 2});
-    chassis.moveToPoint(-14,-58.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.turnToPoint(-14, -60, 900, {.minSpeed = 10, .earlyExitRange = 2});
+    chassis.moveToPoint(-14, -60, 800, {.maxSpeed = 127, .minSpeed = 10});
     chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
@@ -668,7 +668,7 @@ void skills(bool redTeam) {
         }
         pros::delay(7);
     }
-    pros::delay(75);
+    pros::delay(60);
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
@@ -679,7 +679,7 @@ void skills(bool redTeam) {
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     clawTimeout = pros::millis();
 
-    driveForward(9, 1000, 30);
+    driveForward(6, 1000, 25);
 
     while (clawSensor.get() >  30 && pros::millis() - clawTimeout < 1100){
 
@@ -735,10 +735,10 @@ void skills(bool redTeam) {
     // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     
     //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-    chassis.moveToPoint(customDist(45, -46.8, 11)[0], customDist(45, -46.8, 11)[1], 800, {.maxSpeed = 110});
+    chassis.moveToPoint(customDist(45, -46.8, 10)[0], customDist(45, -46.8, 10)[1], 1000, {.maxSpeed = 110});
     lift.move_absolute(0, 127);
     chassis.waitUntilDone();
-
+    pros::delay(100);
 
     // ATTEMPT AT BETTER ALIGNMENT
 
@@ -758,14 +758,14 @@ void skills(bool redTeam) {
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    pros::delay(95);
+    pros::delay(75);
     right_mg.move(0);
     left_mg.move(0);
 
     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
     clawTimeout = pros::millis();
-    driveForward(8.5, 1000, 50);
+    driveForward(6.5, 1000,25);
     // double minHeading = readings.begin()->first; 
     // double maxHeading = readings.rbegin()->first; 
 
@@ -869,8 +869,8 @@ void skills(bool redTeam) {
             x = 70 - Dx;
             chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
         }
-        chassis.turnToHeading(180, 650);
-        
+        chassis.turnToHeading(180, 750);
+        chassis.waitUntilDone();
         chassis.moveToPoint(57, -66.871, 800); // drive into loader
         chassis.waitUntilDone();
         claw.extend(); // grab match load
