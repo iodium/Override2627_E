@@ -12,6 +12,7 @@ const char* currentMode = "initialize";
 bool autoToggleOn;
 bool wantRedToggle;
 bool autoClawOn;
+bool clawOn = false;
 long lastToggle = 0;
 
 /**
@@ -80,22 +81,23 @@ void initialize() {
 
 	colorSensor.set_led_pwm(100); // set led brightness for color sensor
 
-	// pros::Task screen_task([]() {
-	// 	// while (true) {
+	pros::Task screen_task([&]() {
+		while (true) {
+			pros::lcd::print(0, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
+			pros::lcd::print(1, "Current: %.5f", claw.get_current_draw()); // x
 
-
-	// 	// 	// print robot location to the brain screen
-	// 	// 	// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
-	// 	// 	// pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
-	// 	// 	// pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
-	// 	// 	// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
-	// 	// 	// // pros::lcd::print(3, "MODE: %s", currentMode);
-	// 	// 	// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
-	// 	// 	// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
-	// 	// 	// // // delay to save resources
-	// 	// 	pros::delay(20);
-	// 	// }
-	// });
+			// print robot location to the brain screen
+			// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
+			// pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
+			// pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
+			// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
+			// // pros::lcd::print(3, "MODE: %s", currentMode);
+			// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
+			// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
+			// // // delay to save resources
+			pros::delay(50);
+		}
+	});
 }
 
 /**
@@ -130,7 +132,7 @@ void competition_initialize() {}
 void autonomous() {
 	doinker.retract();
 	//skills(true);
-	left4pinFaster(false);
+	//left4pinFaster(false);
 
 
 
@@ -243,7 +245,8 @@ void opcontrol() {
 	autoToggleOn = false;
 	wantRedToggle = true;
 	autoClawOn = true;
-
+	clawOn = false;
+	double clawOut = false;
 	while (true) {
 		// vvv code for unscaled controller input vvv 
 		int dir = controller.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
@@ -280,12 +283,26 @@ void opcontrol() {
 			autoToggleOn = !autoToggleOn;
 			wantRedToggle = false;
 		}
+
+		// controls ratchet claw
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-			claw.toggle();
-			autoClawOn = false;
+			if (clawOn) { // if claw is on, turn it off
+				claw.move(0);
+			}
+			else { // if claw is off, turn it on
+				claw.move(127);
+			}
+			clawOn = !clawOn; // switch state of clawOn
 		}
+
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-			autoClawOn = true;
+			if (!clawOut) {
+				claw.move(-80);
+			} else {
+				claw.move(0);
+
+			}
+			clawOut = !clawOut;
 		}
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
 			doinker.toggle();
@@ -304,14 +321,15 @@ void opcontrol() {
 		else {
 			toggle.move(0);
 		}
-
-		if (autoClawOn) { // if claw macro is primed
-			if (autoClaw()) { // if the macro actually closes the claw
-				autoClawOn = false; // unprime the macro
-			}
-			// else, keep it primed so it's ready to close 
-			// when the sensor sees a pin close enough
-		}
+ 		// pros::lcd::print(0, "Volts: %.5f", claw.get_voltage()); // x
+		// pros::lcd::print(1, "Current: %.5f", claw.get_current_draw()); // x
+		// if (autoClawOn) { // if claw macro is primed
+		// 	if (autoClaw()) { // if the macro actually closes the claw
+		// 		autoClawOn = false; // unprime the macro
+		// 	}
+		// 	// else, keep it primed so it's ready to close 
+		// 	// when the sensor sees a pin close enough
+		// }
 
 		
 

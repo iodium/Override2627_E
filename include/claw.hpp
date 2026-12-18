@@ -2,4 +2,5 @@
 #include "main.h"
 #include "lemlib/api.hpp"
 
-bool autoClaw();
+//bool autoClaw();
+bool checkingPin();
