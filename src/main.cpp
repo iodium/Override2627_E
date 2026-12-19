@@ -138,8 +138,9 @@ void competition_initialize() {}
 void autonomous() {
 	doinker.retract();
 	//skills(true);
-	//left4pinFaster(false);
-
+	left4pinFaster(true);
+	// chassis.setPose(0, 0, 0);
+	// chassis.moveToPoint(0, 12, 2000);
 
 
 
@@ -343,7 +344,9 @@ void opcontrol() {
 		// }
 
 		
-		if (clawIn && claw.get_voltage() / 1000.0 < 3.5) { // convert millivolts to volts
+		if (clawIn && claw.get_voltage() / 1000.0 < 3.75) { // convert millivolts to volts 
+			// (under 3.75 volts = jammed)
+
 			if (!checkingClaw) { // just dropped, start the timer
 					clawCheckingTime = pros::millis();
 					checkingClaw = true;

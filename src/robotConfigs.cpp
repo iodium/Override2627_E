@@ -11,8 +11,6 @@ pros::MotorGroup left_mg({-2, -16}, pros::MotorGears::blue);
 // right motor group
 pros::MotorGroup right_mg({20, 19}, pros::MotorGears::blue);
 
-pros::Rotation toggleSensor(5);
-
 // additional motors
 
 pros::MotorGroup lift({-7, 11, 12}, pros::v5::MotorGears::green, pros::v5::MotorUnits::degrees);
