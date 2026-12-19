@@ -12,6 +12,8 @@
 //     }
 //     return false;
 // }
-bool checkingPin() {
-    return (claw.get_voltage()>4);
-}
+// bool checkingPin() {
+//     uint32_t firstTime = pros::millis();
+//     while (pros::millis() - )
+//     return (claw.get_voltage()<3);
+// }

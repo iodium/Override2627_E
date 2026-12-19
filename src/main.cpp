@@ -14,6 +14,8 @@ bool wantRedToggle;
 bool autoClawOn;
 bool clawOn = false;
 long lastToggle = 0;
+int clawCheckingTime = pros::millis();
+bool checkingClaw = true;
 
 /**
  * @brief Exponential function to scale output from controller joysticks
@@ -83,8 +85,12 @@ void initialize() {
 
 	pros::Task screen_task([&]() {
 		while (true) {
-			pros::lcd::print(0, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
-			pros::lcd::print(1, "Current: %.5f", claw.get_current_draw()); // x
+			pros::lcd::print(0, "clawCheckingTime: %.5f", clawCheckingTime); // x
+
+			pros::lcd::print(3, "checkingClaw: %.5f", checkingClaw); // x
+
+			pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
+			pros::lcd::print(2, "Current: %.5f", claw.get_current_draw()); // x
 
 			// print robot location to the brain screen
 			// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
@@ -246,6 +252,8 @@ void opcontrol() {
 	wantRedToggle = true;
 	autoClawOn = true;
 	clawOn = false;
+
+
 	double clawOut = false;
 	while (true) {
 		// vvv code for unscaled controller input vvv 
@@ -288,6 +296,7 @@ void opcontrol() {
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
 			if (clawOn) { // if claw is on, turn it off
 				claw.move(0);
+				checkingClaw = false;
 			}
 			else { // if claw is off, turn it on
 				claw.move(127);
@@ -332,6 +341,24 @@ void opcontrol() {
 		// }
 
 		
+		if (clawOn && claw.get_voltage()<3.5) {
+			
+			if (!checkingClaw) {
+				clawCheckingTime = pros::millis();
+				checkingClaw = true;
+			}
+				
+			
+			// if (pros::millis() - clawCheckingTime >= 1500) {
+			// 	clawOn = false;
+			// 	claw.move(0);
+			// 	checkingClaw = false;
+			// }
+		}
+
+		// else if (clawOn && claw.get_voltage() > 3) {
+		// 	checkingClaw = false;
+		// }
 
 		
 		pros::delay(2);
