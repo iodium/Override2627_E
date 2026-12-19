@@ -12,10 +12,10 @@ const char* currentMode = "initialize";
 bool autoToggleOn;
 bool wantRedToggle;
 bool autoClawOn;
-bool clawOn = false;
+bool clawIn = false;
 long lastToggle = 0;
 int clawCheckingTime = pros::millis();
-bool checkingClaw = true;
+bool checkingClaw = false;
 
 /**
  * @brief Exponential function to scale output from controller joysticks
@@ -85,12 +85,12 @@ void initialize() {
 
 	pros::Task screen_task([&]() {
 		while (true) {
-			pros::lcd::print(0, "clawCheckingTime: %.5f", clawCheckingTime); // x
+			pros::lcd::print(0, "clawCheckingTime: %d", clawCheckingTime); // x
 
-			pros::lcd::print(3, "checkingClaw: %.5f", checkingClaw); // x
+			pros::lcd::print(3, "checkingClaw: %d", checkingClaw); // x
 
 			pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
-			pros::lcd::print(2, "Current: %.5f", claw.get_current_draw()); // x
+			pros::lcd::print(2, "Current: %d", claw.get_current_draw()); // x
 
 			// print robot location to the brain screen
 			// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
@@ -251,7 +251,7 @@ void opcontrol() {
 	autoToggleOn = false;
 	wantRedToggle = true;
 	autoClawOn = true;
-	clawOn = false;
+	clawIn = false;
 
 
 	double clawOut = false;
@@ -294,19 +294,21 @@ void opcontrol() {
 
 		// controls ratchet claw
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-			if (clawOn) { // if claw is on, turn it off
+			if (clawIn) { // if claw is moving in, stop it
 				claw.move(0);
 				checkingClaw = false;
 			}
-			else { // if claw is off, turn it on
+			else { // otherwise, move it in
 				claw.move(127);
+				clawOut = false; // no longer moving outward
 			}
-			clawOn = !clawOn; // switch state of clawOn
+			clawIn = !clawIn; // switch state of clawIn
 		}
 
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
 			if (!clawOut) {
 				claw.move(-80);
+				clawIn = false; // no longer moving inward, so skip the voltage check
 			} else {
 				claw.move(0);
 
@@ -341,25 +343,20 @@ void opcontrol() {
 		// }
 
 		
-		if (clawOn && claw.get_voltage()<3.5) {
-			
-			if (!checkingClaw) {
-				clawCheckingTime = pros::millis();
-				checkingClaw = true;
+		if (clawIn && claw.get_voltage() / 1000.0 < 3.5) { // convert millivolts to volts
+			if (!checkingClaw) { // just dropped, start the timer
+					clawCheckingTime = pros::millis();
+					checkingClaw = true;
 			}
-				
-			
-			// if (pros::millis() - clawCheckingTime >= 1500) {
-			// 	clawOn = false;
-			// 	claw.move(0);
-			// 	checkingClaw = false;
-			// }
+			else if (pros::millis() - clawCheckingTime >= 250) { // low the whole time
+					claw.move(0);
+					clawIn = false;
+					checkingClaw = false;
+			}
 		}
-
-		// else if (clawOn && claw.get_voltage() > 3) {
-		// 	checkingClaw = false;
-		// }
-
+		else {
+        	checkingClaw = false; // recovered or claw is off, reset
+		}
 		
 		pros::delay(2);
 	}
