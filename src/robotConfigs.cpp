@@ -3,10 +3,9 @@
 #include "main.h"
 
 #define DIGITAL_SENSOR_PORT_G 'G'
-// #define DIGITAL_SENSOR_PORT_B 'B'
+
 // define piston for claw
 pros::ADIPneumatics doinker(DIGITAL_SENSOR_PORT_G, false);
-//pros::ADIPneumatics claw(DIGITAL_SENSOR_PORT_B, false);
 
 // left motor group
 pros::MotorGroup left_mg({-2, -16}, pros::MotorGears::blue);
@@ -19,7 +18,7 @@ pros::MotorGroup lift({-7, 11, 12}, pros::v5::MotorGears::green, pros::v5::Motor
 
 // motor for toggle
 pros::Motor toggle(8, pros::MotorGears::green, pros::v5::MotorUnits::degrees);
-pros::Motor claw(10, pros::MotorGears::green, pros::v5::MotorUnits::degrees);
+pros::Motor claw(14, pros::MotorGears::green, pros::v5::MotorUnits::degrees);
 
 // define color sensor
 pros::v5::Optical colorSensor(9);

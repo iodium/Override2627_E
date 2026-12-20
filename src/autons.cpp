@@ -54,15 +54,14 @@ void left4pinFaster(bool redTeam) {
     }
 
     // drive to alliance goal
-    chassis.moveToPoint(17.538, -50,  1100, {.maxSpeed = 70});
-    claw.move(127);
-    pros::delay(650);
-    claw.move(0);
+    chassis.moveToPoint(16.56, -50.5,  1000, {.maxSpeed = 70});
+    //claw.move(127);
+    pros::delay(1300);
     chassis.waitUntilDone();
     
 
     // first pin score (unchanged)
-    lift.move_absolute(140, 127);
+    lift.move_absolute(80, 127);
     pros::delay(400);
     claw.move(-127);
     pros::delay(600);
@@ -73,9 +72,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     chassis.moveToPoint(9, -56.5, 750, {.forwards = false, .maxSpeed = 127}); // back out from goal
-    pros::delay(200);
-    claw.move(0);
     chassis.waitUntilDone();
+    claw.move(0);
     lift.move_absolute(0, 127); // lower now instead of after the turn
 
     // RESET (robot stopped here)
@@ -86,14 +84,14 @@ void left4pinFaster(bool redTeam) {
     // chained: turn hands off to the drive within 10 deg
     chassis.turnToPoint(15.5, -59.5, 750, {.minSpeed = 30, .earlyExitRange = 5});
     chassis.moveToPoint(15.5, -59.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
-    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 900, {.maxSpeed = 90}); // swing to put claw around cup
+    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 850, {.maxSpeed = 90}); // swing to put claw around cup
     claw.move(127);
-    chassis.waitUntilDone();
+    pros::delay(850);
 
     // cup grab (unchanged)
     left_mg.move(100);
     right_mg.move(40);
-    pros::delay(500);
+    pros::delay(400);
     left_mg.move(0);
     right_mg.move(0);
 
@@ -111,8 +109,8 @@ void left4pinFaster(bool redTeam) {
     chassis.turnToHeading(115, 600, {.minSpeed = 20, .earlyExitRange = 2});
     pros::delay(400);
     claw.move(0);
-    chassis.moveToPoint(6.432, -54.763, 650, {.forwards = false, .maxSpeed = 127}); // back out to set up for 2nd score
-    chassis.waitUntilDone();
+    chassis.moveToPoint(6.432, -54.763, 600, {.forwards = false, .maxSpeed = 127}); // back out to set up for 2nd score
+    pros::delay(600);
     
 
     // RESET (stopped)
@@ -149,8 +147,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> swing setup drive
-    chassis.turnToPoint(-12.2, -60.5, 800, {.minSpeed = 10, .earlyExitRange = 2});
-    chassis.moveToPoint(-12.2, -60.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.turnToPoint(-13, -61.5, 900);
+    chassis.moveToPoint(-13, -61.5, 800, {.maxSpeed = 127, .minSpeed = 10});
     chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
