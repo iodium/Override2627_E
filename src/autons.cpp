@@ -41,7 +41,7 @@ void waitLift(double target, double tolerance = 10, int timeout = 1000) {
 void left4pinFaster(bool redTeam) {
     chassis.setPose(0, -61.515, 0);
 
-    lift.move_absolute(270, 127); // move lift up while toggling
+    lift.move_absolute(320, 127); // move lift up while toggling
 
     uint32_t startTime = pros::millis();
 
@@ -54,17 +54,18 @@ void left4pinFaster(bool redTeam) {
     }
 
     // drive to alliance goal
-    chassis.moveToPoint(16.738, -50.321,  1100, {.maxSpeed = 70});
+    chassis.moveToPoint(17.538, -50,  1100, {.maxSpeed = 70});
+    claw.move(127);
+    pros::delay(650);
+    claw.move(0);
     chassis.waitUntilDone();
+    
 
     // first pin score (unchanged)
-    waitLift(270);
-    lift.move_absolute(135, 127);
+    lift.move_absolute(60, 127);
     pros::delay(400);
-
     claw.move(-127);
-    pros::delay(1250000000);
-    
+    pros::delay(600);
 
     // RESET
     double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
@@ -83,111 +84,109 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn hands off to the drive within 10 deg
-    chassis.turnToPoint(15.3, -59.5, 750, {.minSpeed = 30, .earlyExitRange = 5});
-    chassis.moveToPoint(15.3, -59.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
-    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 700, {.maxSpeed = 127}); // swing to put claw around cup
+    chassis.turnToPoint(15.5, -59.5, 750, {.minSpeed = 30, .earlyExitRange = 5});
+    chassis.moveToPoint(15.5, -59.5, 800, {.maxSpeed = 80, .minSpeed = 20}); // swing setup point
+    chassis.swingToHeading(200, lemlib::DriveSide::RIGHT, 900, {.maxSpeed = 90}); // swing to put claw around cup
+    claw.move(127);
     chassis.waitUntilDone();
-    waitLift(0);
 
     // cup grab (unchanged)
     left_mg.move(100);
     right_mg.move(40);
-    pros::delay(200);
-    claw.move(127);
-    pros::delay(150);
+    pros::delay(500);
     left_mg.move(0);
     right_mg.move(0);
 
-    // for (int i = 0; i < 1; i++) {
-    //     double x_offset = rightSensor.sensor.get() / 25.4;
-    //     double x = x_offset - 70;
-    //     chassis.setPose(x, -61, 180);
-    // }
+    for (int i = 0; i < 1; i++) {
+        double x_offset = rightSensor.sensor.get() / 25.4 + rightSensor.right;
+        double x = x_offset - 70;
+        chassis.setPose(x, -61, 180);
+    }
     chassis.setPose(23.5, -61.5, 180);
     lift.move_absolute(480, 127);
     pros::delay(200);
-    claw.move(0);
+    
 
     // chained: turn straight into the back-out
     chassis.turnToHeading(115, 600, {.minSpeed = 20, .earlyExitRange = 2});
+    pros::delay(400);
+    claw.move(0);
     chassis.moveToPoint(6.432, -54.763, 650, {.forwards = false, .maxSpeed = 127}); // back out to set up for 2nd score
     chassis.waitUntilDone();
+    
 
-    // // RESET (stopped)
-    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // y = -70 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // RESET (stopped)
+    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    y = -70 + Dy;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-    // // chained: turn -> drive
-    // chassis.turnToPoint(19.76, -50, 600, {.minSpeed = 30});
-    // chassis.moveToPoint(19.76, -50, 600, {.maxSpeed = 60}); // move to 2nd claw for scoring
-    // chassis.waitUntilDone();
+    chassis.turnToPoint(19, -52.5, 600, {.minSpeed = 30});
+    chassis.moveToPoint(19, -52.5, 600, {.maxSpeed = 60}); // move for 2nd scoring
+    chassis.waitUntilDone();
 
-    // // RESET
-    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // y = -70 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // RESET
+    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    y = -70 + Dy;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-    // // second pin score (unchanged)
-    // // waitLift(480);
-    // lift.move_absolute(180, 127); // lower lift and open claw to release the cup
-    // pros::delay(300);
-    // claw.move(-127);
-    // pros::delay(150);
+    // second pin score (unchanged)
+    // waitLift(480);
+    lift.move_absolute(180, 127); // lower lift and open claw to release the cup
+    pros::delay(300);
+    claw.move(-127);
+    pros::delay(150);
 
-    // chassis.moveToPoint(2.134, -53.47, 700, {.forwards = false, .maxSpeed = 127}); // stops cleanly for the reset
-    // pros::delay(300);
-    // claw.move(0);
-    // chassis.waitUntilDone();
-    // pros::delay(100);
-    // lift.move_absolute(0, 127);
+    chassis.moveToPoint(2.134, -53.47, 700, {.forwards = false, .maxSpeed = 127}); // stops cleanly for the reset
+    pros::delay(300);
+    chassis.waitUntilDone();
+    pros::delay(100);
+    claw.move(0);
+    lift.move_absolute(0, 127);
 
-    // // RESET (stopped)
-    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // y = -70 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // RESET (stopped)
+    Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    y = -70 + Dy;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-    // // chained: turn -> swing setup drive
-    // chassis.turnToPoint(-14, -60, 900, {.minSpeed = 10, .earlyExitRange = 2});
-    // chassis.moveToPoint(-14, -60, 800, {.maxSpeed = 127, .minSpeed = 10});
-    // chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
-    // chassis.waitUntilDone();
-    // waitLift(0);
+    // chained: turn -> swing setup drive
+    chassis.turnToPoint(-11, -60.5, 800, {.minSpeed = 10, .earlyExitRange = 2});
+    chassis.moveToPoint(-11, -60.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
+    chassis.waitUntilDone();
+    waitLift(0);
 
-    // // cup grab (unchanged)
-    // right_mg.move(60);
-    // left_mg.move(100);
-    // pros::delay(200);
-    // claw.move(127);
-    // pros::delay(250);
-    // right_mg.move(0);
-    // left_mg.move(0);
+    // cup grab (unchanged)
+    right_mg.move(60);
+    left_mg.move(100);
+    pros::delay(200);
+    claw.move(127);
+    pros::delay(250);
+    right_mg.move(0);
+    left_mg.move(0);
 
-    // // for (int i = 0; i < 1; i++) {
-    // //     double x_offset = rightSensor.sensor.get() / 25.4;
-    // //     double x = -70 + x_offset;
-    // //     chassis.setPose(x, -61, 180);
-    // // }
-    // // double Dx = getResetDistance(rightSensor, 3, chassis.getPose().theta);
-    // // double x = -70 + Dx;
-    // chassis.setPose(-23.5, -61, chassis.getPose().theta);
-    // lift.move_absolute(300, 127);
-    // pros::delay(200);
-    // claw.move(0);
+    for (int i = 0; i < 1; i++) {
+        double x_offset = rightSensor.sensor.get() / 25.4 + rightSensor.right;
+        double x = -70 + x_offset;
+        chassis.setPose(x, -61, 180);
+    }
+    
+    lift.move_absolute(300, 127);
+    pros::delay(200);
 
-    // chassis.turnToHeading(245, 800, {.minSpeed = 40, .earlyExitRange = 3});
-    // chassis.moveToPoint(-7.142, -54.125, 700, {.forwards = false, .maxSpeed = 100, .minSpeed = 20}); // slower to stop the tipping
-    // chassis.waitUntilDone();
+    chassis.turnToHeading(245, 800, {.minSpeed = 40, .earlyExitRange = 3});
+    pros::delay(400);
+    claw.move(0);
+    chassis.moveToPoint(-7.142, -54.125, 700, {.forwards = false, .maxSpeed = 100, .minSpeed = 20}); // slower to stop the tipping
+    chassis.waitUntilDone();
 
-    // lift.move_absolute(540, 127);
+    lift.move_absolute(540, 127);
 
-    // chassis.moveToPoint(-23, -49.8, 600, {.maxSpeed = 100});
-    // chassis.waitUntilDone();
-    // //waitLift(540);
+    chassis.moveToPoint(-23, -49.8, 600, {.maxSpeed = 100});
+    chassis.waitUntilDone();
 
-    // lift.move_absolute(180, 90); // lower lift and open claw to release the cup
-    // pros::delay(400);
-    // claw.move(-127);
+    lift.move_absolute(180, 90); // lower lift and open claw to release the cup
+    pros::delay(400);
+    claw.move(-127);
 }
 
 
@@ -588,18 +587,18 @@ void left4pinFaster(bool redTeam) {
 //     pros::delay(400);
 // }
 
-// std::vector<double> customDist(double x, double y, double distLess) {
-//     double cx = chassis.getPose().x;
-//     double cy = chassis.getPose().y;
+std::vector<double> customDist(double x, double y, double distLess) {
+    double cx = chassis.getPose().x;
+    double cy = chassis.getPose().y;
 
-//     double theta = std::atan2(y - cy, x - cx);
+    double theta = std::atan2(y - cy, x - cx);
 
-//     double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
-//     double drivex = (hyp - distLess) * cos(theta);
-//     double drivey = (hyp - distLess) * sin(theta);
-//     std::vector<double> p = {cx + drivex, cy + drivey};
-//     return p;
-// }
+    double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
+    double drivex = (hyp - distLess) * cos(theta);
+    double drivey = (hyp - distLess) * sin(theta);
+    std::vector<double> p = {cx + drivex, cy + drivey};
+    return p;
+}
 
 // void driveForward(double d, double timeout, double maxSpeed) {
 //     double cx = chassis.getPose().x;
@@ -613,188 +612,197 @@ void left4pinFaster(bool redTeam) {
 
 // }
 
-// // SKILLS #########################################################################
-// // Helper functions
-// void initializeSkills(bool redTeam){
-//     chassis.setPose(0, -61.515, 0);
+// SKILLS #########################################################################
+// Helper functions
+void initializeSkills(bool redTeam){
+    chassis.setPose(0, -61.515, 0);
 
-//     claw.extend(); // retracts claw to grab hold of the preload
-//     lift.move_absolute(270, 127); // move lift up while toggling
+    lift.move_absolute(270, 127); // move lift up while toggling
 
-//     uint32_t startTime = pros::millis();
+    uint32_t startTime = pros::millis();
 
-//     bool toggleDone = false; // this block flips the toggle to desired color
-//     while (!toggleDone) { // (before movin)
-//         toggleDone = autoToggle(redTeam);
-//         if (pros::millis() - startTime > 2000) {
-//             toggleDone = true;
-//         }
-//     }
-// }
-// void scorePreload(){
-//     // drive to alliance goal
-//     chassis.moveToPoint(19.786, -49.161,  1500, {.maxSpeed = 67.5});
-//     chassis.waitUntilDone();
-//     // first pin score (unchanged)
-//     waitLift(270);
-//     lift.move_absolute(135, 127);
-//     pros::delay(500);
-//     //pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-//     claw.retract(); // open the claw to drop the pin
-//     pros::delay(100);
-//     lift.move_absolute(200, 127);
-//     pros::delay(200);
-//     // RESET
-//     // double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-//     // double y = -70 + Dy;
-//     // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-// }
-// void grabSecondPin(){
-//     chassis.moveToPoint(6.824, -53.227, 700, {.forwards = false, .maxSpeed = 90}); // back out from goal
-//     pros::delay(700);
-//     lift.move_absolute(0, 127); // lower now instead of after the turn
+    bool toggleDone = false; // this block flips the toggle to desired color
+    while (!toggleDone) { // (before movin)
+        toggleDone = autoToggle(redTeam);
+        if (pros::millis() - startTime > 2000) {
+            toggleDone = true;
+        }
+    }
+    claw.move(127);
+}
+void scorePreload(){
+    // drive to alliance goal
+    chassis.moveToPoint(19.786, -49.161,  1500, {.maxSpeed = 67.5});
+    pros::delay(750);
+    claw.move(0);
+    chassis.waitUntilDone();
+    // first pin score (unchanged)
+    waitLift(270);
+    lift.move_absolute(110, 127);
+    pros::delay(500);
+    //pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    claw.move(-127);
+    pros::delay(100);
+    lift.move_absolute(200, 127);
+    pros::delay(200);
+    //RESET
+    double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    double y = -70 + Dy;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+}
+void grabSecondPin(){
+    chassis.moveToPoint(6.824, -53.227, 700, {.forwards = false, .maxSpeed = 90}); // back out from goal
+    pros::delay(700);
+    lift.move_absolute(0, 127); // lower now instead of after the turn
 
-//     // RESET
-//     // double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-//     // double y = -70 + Dy;
-//     // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // RESET
+    // double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
+    // double y = -70 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-//     chassis.turnToPoint(19, -23.5, 700, {.maxSpeed = 110}); // turn to 2nd pin/cup
-//     chassis.waitUntilDone();
-//     pros::delay(20);
-//     //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.turnToPoint(23.5, -23.5, 700, {.maxSpeed = 110}); // turn to 2nd pin/cup
+    chassis.waitUntilDone();
+    pros::delay(20);
+    //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-//     // RESET
-//     double Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
-//     double y = -70 + Dy;
-//     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-//     //pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-//     chassis.moveToPoint(customDist(19, -23.5, 9)[0], customDist(19, -23.5, 9)[1], 700, {.maxSpeed = 110});
-//     chassis.waitUntilDone();
+    // RESET
+    // double Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
+    // double y = -70 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    //pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.moveToPoint(customDist(23.5, -23.5, 5)[0], customDist(23.5, -23.5, 5)[1], 1500, {.maxSpeed = 60});
+    chassis.moveToPoint(23.5, -23.5, 1500, {.maxSpeed = 60});
+    claw.move(127);
+    chassis.waitUntilDone();
 
-//     pros::delay(100);
-//     right_mg.move(-30); // Turn and scan for the stack
-//     left_mg.move(30);
+    // pros::delay(100);
+    // right_mg.move(-30); // Turn and scan for the stack
+    // left_mg.move(30);
 
-//     while (chassis.getPose().theta < 100) { // See a spike (stack blocking it)
-//         double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
-//         if (currentDist - distToCup > -4 && currentDist - distToCup < 4) {
-//             readings[chassis.getPose().theta] = currentDist;
-//             break;
-//         }
-//         pros::delay(7);
-//     }
-//     pros::delay(60);
+    // while (chassis.getPose().theta < 100) { // See a spike (stack blocking it)
+    //     double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
+    //     if (currentDist - distToCup > -4 && currentDist - distToCup < 4) {
+    //         readings[chassis.getPose().theta] = currentDist;
+    //         break;
+    //     }
+    //     pros::delay(7);
+    // }
+    // pros::delay(60);
 
-//     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-//     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-//     right_mg.move(0);
-//     left_mg.move(0);
-//     pros::delay(200);
-//     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-//     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-//     clawTimeout = pros::millis();
+    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+    // right_mg.move(0);
+    // left_mg.move(0);
+    // pros::delay(200);
+    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
+    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
+    // clawTimeout = pros::millis();
 
-//     driveForward(6, 1000, 25);
+    // driveForward(6, 1000, 25);
 
-//     while (clawSensor.get() >  30 && pros::millis() - clawTimeout < 1100){
+    // while (clawSensor.get() >  30 && pros::millis() - clawTimeout < 1100){
 
-//     }
+    // }
 
-//     claw.extend(); // grab 2nd pin/cup
-//     pros::delay(50);
-// }
-// void scoreSecondPin(){
-//     lift.move_absolute(405, 127); // Actually raise the lift up after grab
-//     pros::delay(200);
+    pros::delay(50);
+    claw.move(0);
+}
+void scoreSecondPin(){
+    lift.move_absolute(405, 127); // Actually raise the lift up after grab
+    pros::delay(200);
 
-//     chassis.turnToPoint(23.545, -47.375, 700, {.maxSpeed = 80}); // turn to goal
-//     chassis.moveToPoint(customDist(23.545, -47.375, 5.5)[0], customDist(23.545, -47.375, 5.5)[1], 800, {.maxSpeed = 80});
-//     chassis.waitUntilDone();
+    chassis.turnToPoint(23.545, -47.375, 700, {.maxSpeed = 80}); // turn to goal
+    chassis.moveToPoint(customDist(23.545, -47.375, 5.5)[0], customDist(23.545, -47.375, 5.5)[1], 800, {.maxSpeed = 80});
+    chassis.waitUntilDone();
 
-//     // RESET - declaration of dx and x
-//     // double Dx = getResetDistance(rightSensor, 3, chassis.getPose().theta);
-//     // double x = Dx - 70;
-//     // if (x < 28) {
-//     // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
-//     // }
+    // RESET - declaration of dx and x
+    // double Dx = getResetDistance(rightSensor, 3, chassis.getPose().theta);
+    // double x = Dx - 70;
+    // if (x < 28) {
+    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+    // }
 
-//     lift.move_absolute(135, 127);
-//     pros::delay(200);
-//     claw.retract(); // score 2nd pin/cup
-//     pros::delay(200);
-// }
-// void grabThirdPin(){
-//     chassis.moveToPoint(21.774, -22.046, 800, {.forwards = false}); // back out of goal
-//     pros::delay(200);
-//     lift.move_absolute(0, 127);
-//     chassis.waitUntilDone();
+    lift.move_absolute(135, 127);
+    pros::delay(200);
+    claw.move(-127); // score 2nd pin/cup
+    pros::delay(200);
+}
+void grabThirdPin(){
+    chassis.moveToPoint(21.774, -22.046, 800, {.forwards = false}); // back out of goal
+    pros::delay(200);
+    lift.move_absolute(0, 127);
+    chassis.waitUntilDone();
 
-//     // chassis.turnToHeading(20, 600); // turn to heading to set up for reset (because we only have sensors on the right and back sides for now)
-//     // pros::delay(700);
-//     // // RESET
-//     // Dy = getResetDistance(frontSensor, 2, chassis.getPose().theta); // get current y value (variables were declared before this)
-//     // y = -45 + Dy;
-//     // double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta); // get current x value
-//     // double x = 70 - Dx;
-//     // OLD CODE VVV (good)
+    // chassis.turnToHeading(20, 600); // turn to heading to set up for reset (because we only have sensors on the right and back sides for now)
+    // pros::delay(700);
+    // // RESET
+    // Dy = getResetDistance(frontSensor, 2, chassis.getPose().theta); // get current y value (variables were declared before this)
+    // y = -45 + Dy;
+    // double Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta); // get current x value
+    // double x = 70 - Dx;
+    // OLD CODE VVV (good)
 
-//     chassis.turnToPoint(45, -46.8, 500); // turn to 3rd pin/cup
-//     pros::delay(500);
+    chassis.turnToPoint(46, -46, 500); // turn to 3rd pin/cup
+    pros::delay(500);
 
-//     // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
-//     // y = -70 + Dy;
-//     // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
+    // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
+    // y = -70 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta); // reset
 
-//     // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-//     //drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-//     chassis.moveToPoint(customDist(45, -46.8, 10)[0], customDist(45, -46.8, 10)[1], 1000, {.maxSpeed = 110});
-//     lift.move_absolute(0, 127);
-//     chassis.waitUntilDone();
-//     pros::delay(100);
+    // drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
+    // chassis.moveToPoint(customDist(46, -46.8, 10)[0], customDist(46, -46.8, 10)[1], 1300, {.maxSpeed = 80});
+    
+    chassis.moveToPoint(46, -46, 1300, {.maxSpeed = 80});
+    lift.move_absolute(0, 127);
+    pros::delay(800);
+    claw.move(127); // grab 3rd pin/cup
+    chassis.waitUntilDone();
+    pros::delay(200);
 
-//     // ATTEMPT AT BETTER ALIGNMENT
-//     // chassis.turnToHeading(100, 1200, {.maxSpeed = 45});
-//     right_mg.move(30);
-//     left_mg.move(-30);
-//     distToCup = 7;
 
-//     while (chassis.getPose().theta > 90) {
-//         double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
-//         if (currentDist - distToCup > -4 && currentDist - distToCup < 4) {
-//             readings[chassis.getPose().theta] = currentDist;
-//             break;
-//         }
-//         pros::delay(7);
-//     }
 
-//     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-//     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-//     pros::delay(75);
-//     right_mg.move(0);
-//     left_mg.move(0);
+    // ATTEMPT AT BETTER ALIGNMENT
+    // chassis.turnToHeading(100, 1200, {.maxSpeed = 45});
+    // right_mg.move(30);
+    // left_mg.move(-30);
+    // distToCup = 7;
 
-//     left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-//     right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-//     clawTimeout = pros::millis();
-//     driveForward(6.5, 1000,25);
-//     // double minHeading = readings.begin()->first; 
-//     // double maxHeading = readings.rbegin()->first; 
+    // while (chassis.getPose().theta > 90) {
+    //     double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
+    //     if (currentDist - distToCup > -4 && currentDist - distToCup < 4) {
+    //         readings[chassis.getPose().theta] = currentDist;
+    //         break;
+    //     }
+    //     pros::delay(7);
+    // }
 
-//     // target = (minHeading + maxHeading) / 2;
+    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+    // pros::delay(75);
+    // right_mg.move(0);
+    // left_mg.move(0);
 
-//     // pros::lcd::print(3, "%.5f", target);
+    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
+    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
+    // clawTimeout = pros::millis();
+    // driveForward(6.5, 1000,25);
+    // double minHeading = readings.begin()->first; 
+    // double maxHeading = readings.rbegin()->first; 
 
-//     // chassis.waitUntilDone();
-//     // chassis.turnToHeading(target, 600);
+    // target = (minHeading + maxHeading) / 2;
 
-//     while (clawSensor.get() > 25 && pros::millis() - clawTimeout < 1100) { // placeholder code to grab the pin using distance sensor
-//     } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
+    // pros::lcd::print(3, "%.5f", target);
 
-//     claw.extend(); // grab 3rd pin/cup
-//     pros::delay(200);
-// }
+    // chassis.waitUntilDone();
+    // chassis.turnToHeading(target, 600);
+
+    // while (clawSensor.get() > 25 && pros::millis() - clawTimeout < 1100) { // placeholder code to grab the pin using distance sensor
+    // } // this should have a timeout, but for now I haven't added it yet (it isn't causing problems right now)
+
+    
+}
 // void scoreThirdPin(){
 //     lift.move_absolute(600, 127);
 //     pros::delay(200);
@@ -821,8 +829,8 @@ void left4pinFaster(bool redTeam) {
 //     //chassis.waitUntilDone();
 
 //     // RESET
-//     Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-//     x = 70 - Dx;
+//     double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+//     double x = 70 - Dx;
 //     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
 //     chassis.turnToHeading(180, 500);
@@ -857,15 +865,23 @@ void left4pinFaster(bool redTeam) {
 //     pros::delay(200);
 // }
 // void loadAndScoreAllianceGoal_3(int i){
-//     if (i == 0) {
-//         chassis.moveToPoint(55, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
-//         lift.move_absolute(0, 127);
-//         pros::delay(900);
-//     } else {
-//         chassis.moveToPoint(57, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
-//         lift.move_absolute(0, 127);
-//         pros::delay(900);
-//     }
+//     double Dx;
+//     double x;
+
+//     // if (i == 0) {
+//     //     chassis.moveToPoint(55, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
+//     //     lift.move_absolute(0, 127);
+//     //     pros::delay(900);
+//     // } else {
+//     //     chassis.moveToPoint(57, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
+//     //     lift.move_absolute(0, 127);
+//     //     pros::delay(900);
+//     // }
+
+//     chassis.moveToPoint(57, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
+//     lift.move_absolute(0, 127);
+//     pros::delay(900);
+
 //     //chassis.waitUntilDone();
 
 //     // RESET
@@ -966,22 +982,22 @@ void left4pinFaster(bool redTeam) {
 
 // }
 
-// void skills(bool redTeam) {
-//     // It is a common theme that we count backing out as starting the next step
-//     initializeSkills(redTeam);
-//     scorePreload();
-//     grabSecondPin();
-//     scoreSecondPin();
-//     grabThirdPin();
-//     scoreThirdPin();
-//     for (int i = 0; i < 2; i++) { // This is the L-shaped motion to score 2 pins
-//         loadAndScoreAllianceGoal_2(i);
-//     }
-//     for (int i = 0; i < 4; i++) { // loop for far alliance goal
-//         loadAndScoreAllianceGoal_3(i);
-//     }
-//     scoreFinalPin(redTeam);
-// }
+void skills(bool redTeam) {
+    // It is a common theme that we count backing out as starting the next step
+    initializeSkills(redTeam);
+    scorePreload();
+    grabSecondPin();
+    scoreSecondPin();
+    grabThirdPin();
+    // scoreThirdPin();
+    // for (int i = 0; i < 2; i++) { // This is the L-shaped motion to score 2 pins
+    //     loadAndScoreAllianceGoal_2(i);
+    // }
+    // for (int i = 0; i < 4; i++) { // loop for far alliance goal
+    //     loadAndScoreAllianceGoal_3(i);
+    // }
+    // scoreFinalPin(redTeam);
+}
 
 // // void skills(bool redTeam) {
 // //     chassis.setPose(0, -61.515, 0);

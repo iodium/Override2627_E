@@ -137,8 +137,8 @@ void competition_initialize() {}
  */
 void autonomous() {
 	doinker.retract();
-	//skills(true);
-	left4pinFaster(true);
+	skills(true);
+	// left4pinFaster(true);
 	// chassis.setPose(0, 0, 0);
 	// chassis.moveToPoint(0, 12, 2000);
 
@@ -256,6 +256,9 @@ void opcontrol() {
 
 
 	double clawOut = false;
+
+	claw.move(0);
+
 	while (true) {
 		// vvv code for unscaled controller input vvv 
 		int dir = controller.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick

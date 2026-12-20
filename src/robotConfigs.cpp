@@ -3,8 +3,10 @@
 #include "main.h"
 
 #define DIGITAL_SENSOR_PORT_G 'G'
+// #define DIGITAL_SENSOR_PORT_B 'B'
 // define piston for claw
 pros::ADIPneumatics doinker(DIGITAL_SENSOR_PORT_G, false);
+//pros::ADIPneumatics claw(DIGITAL_SENSOR_PORT_B, false);
 
 // left motor group
 pros::MotorGroup left_mg({-2, -16}, pros::MotorGears::blue);
@@ -25,6 +27,7 @@ pros::v5::Optical colorSensor(9);
 // define claw sensor
 pros::v5::Distance clawSensor(15);
 Sensor frontSensor{clawSensor, 4.75,0,0};
+
 pros::v5::Distance rightMountedSensor(18);
 Sensor rightSensor{rightMountedSensor, -7.5, 5, 90};
 
