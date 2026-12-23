@@ -138,7 +138,7 @@ void competition_initialize() {}
 void autonomous() {
 	doinker.retract();
 	// skills(true);
-	left4pinFaster(true);
+	left4pinFaster(false);
 	// chassis.setPose(0, 0, 0);
 	// chassis.moveToPoint(0, 12, 2000);
 

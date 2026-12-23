@@ -54,7 +54,7 @@ void left4pinFaster(bool redTeam) {
     }
 
     // drive to alliance goal
-    chassis.moveToPoint(16.56, -50.5,  1000, {.maxSpeed = 70});
+    chassis.moveToPoint(19.56, -50.5,  1000, {.maxSpeed = 70});
     //claw.move(127);
     pros::delay(1300);
     chassis.waitUntilDone();
