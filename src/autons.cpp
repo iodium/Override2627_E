@@ -17,7 +17,18 @@
 // bool toggleDone;
 // std::map<double, double> readings;
 // // This is stupid
+std::vector<double> customDist(double x, double y, double distLess) {
+    double cx = chassis.getPose().x;
+    double cy = chassis.getPose().y;
 
+    double theta = std::atan2(y - cy, x - cx);
+
+    double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
+    double drivex = (hyp - distLess) * cos(theta);
+    double drivey = (hyp - distLess) * sin(theta);
+    std::vector<double> p = {cx + drivex, cy + drivey};
+    return p;
+}
 double getResetDistance(Sensor& s, int wall, double theta) {
     double beam = s.sensor.get() / 25.4;   // mm -> inches
     double w = wall * 90;
@@ -55,9 +66,11 @@ void left4pinFaster(bool redTeam) {
 
     // drive to alliance goal
     chassis.moveToPoint(19.56, -50.5,  1000, {.maxSpeed = 70});
-    //claw.move(127);
-    pros::delay(1300);
+    claw.move(127);
+    pros::delay(700);
+    claw.move(0);
     chassis.waitUntilDone();
+    pros::delay(200);
     
 
     // first pin score (unchanged)
@@ -179,7 +192,7 @@ void left4pinFaster(bool redTeam) {
 
     lift.move_absolute(540, 127);
 
-    chassis.moveToPoint(-23, -49.8, 600, {.maxSpeed = 100});
+    chassis.moveToPoint(customDist(-23.367, -47.077, 3)[0],customDist(-23.367, -47.077, 3)[1], 600, {.maxSpeed = 80});
     chassis.waitUntilDone();
 
     lift.move_absolute(180, 90); // lower lift and open claw to release the cup
@@ -585,18 +598,7 @@ void left4pinFaster(bool redTeam) {
 //     pros::delay(400);
 // }
 
-std::vector<double> customDist(double x, double y, double distLess) {
-    double cx = chassis.getPose().x;
-    double cy = chassis.getPose().y;
 
-    double theta = std::atan2(y - cy, x - cx);
-
-    double hyp = sqrt(pow(y - cy, 2) + pow(x - cx, 2));
-    double drivex = (hyp - distLess) * cos(theta);
-    double drivey = (hyp - distLess) * sin(theta);
-    std::vector<double> p = {cx + drivex, cy + drivey};
-    return p;
-}
 
 // void driveForward(double d, double timeout, double maxSpeed) {
 //     double cx = chassis.getPose().x;

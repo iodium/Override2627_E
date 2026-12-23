@@ -55,10 +55,10 @@ pros::Rotation horizontal_encoder(4);
 pros::Rotation vertical_encoder(6);
 
 // horizontal tracking wheel
-lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_encoder, 2,  -0.3);
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_encoder, 2,  -0.1);
 
 // vertical tracking wheel
-lemlib::TrackingWheel vertical_tracking_wheel(&vertical_encoder, 2, 0.625);
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_encoder, 2, 0.6);
 // // vertical tracking wheel encoder
 // pros::adi::Encoder vertical_encoder('C', 'D', true);
 // horizontal tracking wheel

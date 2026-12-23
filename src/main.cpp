@@ -83,27 +83,27 @@ void initialize() {
 
 	colorSensor.set_led_pwm(100); // set led brightness for color sensor
 
-	pros::Task screen_task([&]() {
-		while (true) {
-			pros::lcd::print(0, "clawCheckingTime: %d", clawCheckingTime); // x
+	// pros::Task screen_task([&]() {
+	// 	while (true) {
+	// 		pros::lcd::print(0, "clawCheckingTime: %d", clawCheckingTime); // x
 
-			pros::lcd::print(3, "checkingClaw: %d", checkingClaw); // x
+	// 		pros::lcd::print(3, "checkingClaw: %d", checkingClaw); // x
 
-			pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
-			pros::lcd::print(2, "Current: %d", claw.get_current_draw()); // x
+	// 		pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
+	// 		pros::lcd::print(2, "Current: %d", claw.get_current_draw()); // x
 
-			// print robot location to the brain screen
-			// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
-			// pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
-			// pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
-			// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
-			// // pros::lcd::print(3, "MODE: %s", currentMode);
-			// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
-			// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
-			// // // delay to save resources
-			pros::delay(50);
-		}
-	});
+	// 		// print robot location to the brain screen
+	// 		// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
+	// 		// pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
+	// 		// pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
+	// 		// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
+	// 		// // pros::lcd::print(3, "MODE: %s", currentMode);
+	// 		// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
+	// 		// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
+	// 		// // // delay to save resources
+	// 		pros::delay(50);
+	// 	}
+	//});
 }
 
 /**
@@ -138,7 +138,7 @@ void competition_initialize() {}
 void autonomous() {
 	doinker.retract();
 	// skills(true);
-	left4pinFaster(false);
+	//left4pinFaster(true);
 	// chassis.setPose(0, 0, 0);
 	// chassis.moveToPoint(0, 12, 2000);
 
@@ -185,25 +185,25 @@ void autonomous() {
 	// pid tuning code vvv
 	// chassis.calibrate();
     // set position to x:0, y:0, heading:0
-    //  chassis.setPose(0, 0, 0);
-    // // // // turn to face heading 90 with a very long timeout
-	// // pros::delay(3000);
-    // chassis.turnToHeading(90, 1000);
-	// pros::delay(1000);
-	// pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+     chassis.setPose(0, 0, 0);
+    // // // turn to face heading 90 with a very long timeout
+	// pros::delay(3000);
+    chassis.turnToHeading(90, 1000);
+	pros::delay(1000);
+	pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-	// // pros::lcd::print(0, "Theta: %.5f", chassis.getPose().theta); // x
-	// // pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x
-	// // pros::lcd::print(2, "Y: %.5f", chassis.getPose().y); // x
+	// pros::lcd::print(0, "Theta: %.5f", chassis.getPose().theta); // x
+	// pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x
+	// pros::lcd::print(2, "Y: %.5f", chassis.getPose().y); // x
 
 	// //chassis.setPose(0, 10, 180);
 
 	// chassis.setPose(0, 0, 0);
-	// pros::delay(1000);
+	//  pros::delay(1000);
 
-	// // chassis.turnToHeading(270, 1000); // should only turn 90 deg
-	// // pros::delay(1000);
-	// //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+	// chassis.turnToHeading(0, 1000); // should only turn 90 deg
+	// pros::delay(1000);
+	// pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 	// chassis.turnToHeading(-90, 1000);
 	// pros::delay(1000);
 	// pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
@@ -211,6 +211,7 @@ void autonomous() {
 	// pros::lcd::print(3, "Theta: %.5f", chassis.getPose().theta); // x
 	// pros::lcd::print(4, "X: %.5f", chassis.getPose().x); // x
 	// pros::lcd::print(5, "Y: %.5f", chassis.getPose().y); // x
+	// pros::delay(3000);
 	// chassis.moveToPoint(0, 12, 1500);
 	// pros::delay(1500);
 	// pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x
