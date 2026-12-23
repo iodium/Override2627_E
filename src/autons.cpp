@@ -160,8 +160,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> swing setup drive
-    chassis.turnToPoint(-13, -61.5, 900);
-    chassis.moveToPoint(-13, -61.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.turnToPoint(-12, -61, 900);
+    chassis.moveToPoint(-12, -61, 800, {.maxSpeed = 127, .minSpeed = 10});
     chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
@@ -742,7 +742,7 @@ void grabThirdPin(){
     // double x = 70 - Dx;
     // OLD CODE VVV (good)
 
-    chassis.turnToPoint(46, -46, 500); // turn to 3rd pin/cup
+    chassis.turnToPoint(47 -47, 500); // turn to 3rd pin/cup
     pros::delay(500);
 
     // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
