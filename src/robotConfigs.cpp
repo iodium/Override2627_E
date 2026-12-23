@@ -28,10 +28,10 @@ pros::v5::Distance clawSensor(15);
 Sensor frontSensor{clawSensor, 4.75,0,0};
 
 pros::v5::Distance rightMountedSensor(18);
-Sensor rightSensor{rightMountedSensor, -7.5, 5, 90};
+Sensor rightSensor{rightMountedSensor, -7.5, 5.25, 90};
 
 pros::v5::Distance backMountedSensor(5);
-Sensor backSensor{backMountedSensor, -7, 0, 180};
+Sensor backSensor{backMountedSensor, -4.5, 0, 180};
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_mg, // left motor group
