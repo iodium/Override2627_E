@@ -160,8 +160,8 @@ void left4pinFaster(bool redTeam) {
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     // chained: turn -> swing setup drive
-    chassis.turnToPoint(-13, -61.5, 900);
-    chassis.moveToPoint(-13, -61.5, 800, {.maxSpeed = 127, .minSpeed = 10});
+    chassis.turnToPoint(-12, -61, 900);
+    chassis.moveToPoint(-12, -61, 800, {.maxSpeed = 127, .minSpeed = 10});
     chassis.swingToHeading(160, lemlib::DriveSide::LEFT, 800, {.maxSpeed = 127}); // swing to put claw around cup
     chassis.waitUntilDone();
     waitLift(0);
@@ -655,56 +655,12 @@ void grabSecondPin(){
     pros::delay(700);
     lift.move_absolute(0, 127); // lower now instead of after the turn
 
-    // RESET
-    // double Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta);
-    // double y = -70 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-
-    chassis.turnToPoint(23.5, -23.5, 700, {.maxSpeed = 110}); // turn to 2nd pin/cup
-    chassis.waitUntilDone();
-    pros::delay(20);
-    //pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-
-    // RESET
-    // double Dy = getResetDistance(backSensor, 2, chassis.getPose().theta);
-    // double y = -70 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    //pros::lcd::print(2, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
-    chassis.moveToPoint(customDist(23.5, -23.5, 5)[0], customDist(23.5, -23.5, 5)[1], 1500, {.maxSpeed = 60});
-    chassis.moveToPoint(23.5, -23.5, 1500, {.maxSpeed = 60});
+    chassis.turnToPoint(23.5, -23.5, 650, {.maxSpeed = 110}); // turn to 2nd pin/cup
+    chassis.moveToPoint(23.5, -23.5, 1200, {.maxSpeed = 60, .minSpeed = 40, .earlyExitRange = 8});
+    chassis.moveToPoint(23.5, -23.5, 1000, {.maxSpeed = 50});
+    pros::delay(500);
     claw.move(127);
-    chassis.waitUntilDone();
-
-    // pros::delay(100);
-    // right_mg.move(-30); // Turn and scan for the stack
-    // left_mg.move(30);
-
-    // while (chassis.getPose().theta < 100) { // See a spike (stack blocking it)
-    //     double currentDist = clawSensor.get() / 25.4; // get sensor reading & convert to inches
-    //     if (currentDist - distToCup > -4 && currentDist - distToCup < 4) {
-    //         readings[chassis.getPose().theta] = currentDist;
-    //         break;
-    //     }
-    //     pros::delay(7);
-    // }
-    // pros::delay(60);
-
-    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    // right_mg.move(0);
-    // left_mg.move(0);
-    // pros::delay(200);
-    // left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-    // right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-    // clawTimeout = pros::millis();
-
-    // driveForward(6, 1000, 25);
-
-    // while (clawSensor.get() >  30 && pros::millis() - clawTimeout < 1100){
-
-    // }
-
-    pros::delay(50);
+    pros::delay(400);
     claw.move(0);
 }
 void scoreSecondPin(){
@@ -742,7 +698,7 @@ void grabThirdPin(){
     // double x = 70 - Dx;
     // OLD CODE VVV (good)
 
-    chassis.turnToPoint(46, -46, 500); // turn to 3rd pin/cup
+    chassis.turnToPoint(45, -45, 500); // turn to 3rd pin/cup
     pros::delay(500);
 
     // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
@@ -752,16 +708,14 @@ void grabThirdPin(){
     // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
     // drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-    // chassis.moveToPoint(customDist(46, -46.8, 10)[0], customDist(46, -46.8, 10)[1], 1300, {.maxSpeed = 80});
     
-    chassis.moveToPoint(46, -46, 1300, {.maxSpeed = 80});
+    chassis.moveToPoint(45, -45, 1200, {.maxSpeed = 60, .minSpeed = 40, .earlyExitRange = 8});
+    chassis.moveToPoint(44, -44, 800, {.maxSpeed = 50});
     lift.move_absolute(0, 127);
-    pros::delay(800);
+    pros::delay(1);
     claw.move(127); // grab 3rd pin/cup
     chassis.waitUntilDone();
     pros::delay(200);
-
-
 
     // ATTEMPT AT BETTER ALIGNMENT
     // chassis.turnToHeading(100, 1200, {.maxSpeed = 45});
