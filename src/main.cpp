@@ -185,12 +185,12 @@ void autonomous() {
 	// pid tuning code vvv
 	// chassis.calibrate();
     // set position to x:0, y:0, heading:0
-     chassis.setPose(0, 0, 0);
+    //  chassis.setPose(0, 0, 0);
     // // // turn to face heading 90 with a very long timeout
 	// pros::delay(3000);
-    chassis.turnToHeading(90, 1000);
-	pros::delay(1000);
-	pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    // chassis.turnToHeading(90, 1000);
+	// pros::delay(1000);
+	// pros::lcd::print(0, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
 	// pros::lcd::print(0, "Theta: %.5f", chassis.getPose().theta); // x
 	// pros::lcd::print(1, "X: %.5f", chassis.getPose().x); // x

@@ -23,15 +23,15 @@ pros::Motor claw(14, pros::MotorGears::green, pros::v5::MotorUnits::degrees);
 // define color sensor
 pros::v5::Optical colorSensor(9);
 
-// define claw sensor
-pros::v5::Distance clawSensor(15);
-Sensor frontSensor{clawSensor, 4.75,0,0};
-
+// define distance sensors
 pros::v5::Distance rightMountedSensor(18);
 Sensor rightSensor{rightMountedSensor, -7.5, 5.25, 90};
 
 pros::v5::Distance backMountedSensor(5);
 Sensor backSensor{backMountedSensor, -4.5, 0, 180};
+
+pros::v5::Distance leftMountedSensor(15);
+Sensor leftSensor{leftMountedSensor, -7.5, -5.25, 270};
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_mg, // left motor group

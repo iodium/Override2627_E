@@ -13,6 +13,7 @@ extern Sensor frontSensor;
 
 extern Sensor rightSensor;
 extern Sensor backSensor;
+extern Sensor leftSensor;
 
 extern pros::MotorGroup left_mg, right_mg;
 extern pros::MotorGroup lift;
