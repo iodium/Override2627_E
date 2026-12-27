@@ -742,6 +742,8 @@ void grabThirdPin(){
 void scoreThirdPin(){
     chassis.turnToPoint(23.045, -48.375, 700, {.maxSpeed = 100, .minSpeed = 10});
     lift.move_absolute(600, 127);
+    pros::delay(300);
+    claw.move(0);
     chassis.moveToPoint(customDist(23.045, -48.375, 4)[0], customDist(23.045, -48.375, 4)[1], 700, {.maxSpeed = 127});
     chassis.waitUntilDone();
 
