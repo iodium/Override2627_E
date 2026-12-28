@@ -722,7 +722,7 @@ void grabThirdPin(){
     // double x = 70 - Dx;
     // OLD CODE VVV (good)
 
-    chassis.turnToPoint(45.5, -46, 900, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 20}); // turn to 3rd pin/cup
+    chassis.turnToPoint(45, -46, 900, {.maxSpeed = 115, .minSpeed = 30, .earlyExitRange = 12}); // turn to 3rd pin/cup
 
     // Dy = getResetDistance(rightSensor, 2, chassis.getPose().theta); // get current x value
     // y = -70 + Dy;
@@ -731,9 +731,9 @@ void grabThirdPin(){
     // pros::lcd::print(1, "x: %.2f, y: %.2f T after turn: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
     // drive to the pin point, but 8 inches because the claw is at the bot's edge, and the tracking center should be behind it
-    
-    chassis.moveToPoint(45.5, -46, 1200, {.maxSpeed = 60, .minSpeed = 40, .earlyExitRange = 8});
-    chassis.moveToPoint(45.5, -46, 500, {.maxSpeed = 50});
+
+    chassis.moveToPoint(45, -46, 1200, {.maxSpeed = 60, .minSpeed = 40, .earlyExitRange = 8});
+    chassis.moveToPoint(45, -46, 500, {.maxSpeed = 50});
     lift.move_absolute(0, 127);
     pros::delay(150);
     claw.move(127); // grab 3rd pin/cup
@@ -826,7 +826,8 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.turnToPoint(30.315, -46.814, 500); // turn to goal
     pros::delay(550);
 
-    chassis.moveToPoint(30.315, -46.814, 1000, {.maxSpeed = 60}); // move to goal
+    chassis.moveToPoint(30.315, -46.814, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 10}); // move to goal
+    chassis.moveToPoint(30.315, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
     chassis.waitUntilDone();
 
     pros::delay(100);
