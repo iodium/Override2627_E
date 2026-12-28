@@ -721,10 +721,12 @@ void grabThirdPin(){
 void scoreThirdPin(){
     lift.move_absolute(600, 127);
     pros::delay(150);
-    chassis.turnToPoint(23.5, -47, 700, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 20}); // turn to goal
+    chassis.turnToPoint(23.5, -47, 700, {.maxSpeed = 127, .minSpeed = 20}); // turn to goal
     
     pros::delay(300);
     claw.move(0);
+    chassis.waitUntilDone();
+    pros::delay(50);
     chassis.moveToPoint(customDist(23.5, -47, 4)[0], customDist(23.5, -47, 4)[1], 700, {.maxSpeed = 127});
     chassis.waitUntilDone();
 
@@ -732,7 +734,7 @@ void scoreThirdPin(){
 
     // RESET
     double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    double x = 70 - Dx;
+    double x = 70.5 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
     pros::delay(400);
@@ -747,7 +749,7 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
     lift.move_absolute(0, 127);
-    chassis.moveToPoint(57.5, -47, 1200, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
+    chassis.moveToPoint(57.5, chassis.getPose().y, 1200, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
     chassis.waitUntilDone();
 
     // // RESET
@@ -798,8 +800,8 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.turnToPoint(23.545, -46.814, 150); // turn to goal
     pros::delay(150);
 
-    chassis.moveToPoint(23.545, -46.814, 1000, {.minSpeed = 40, .earlyExitRange = 13}); // move to goal
-    chassis.moveToPoint(23.545, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
+    chassis.moveToPoint(30.145, -46.814, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
+    chassis.moveToPoint(30.145, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
 
     pros::delay(100);
     lift.move_absolute(580+i*180, 127);
