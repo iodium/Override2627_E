@@ -721,11 +721,11 @@ void grabThirdPin(){
 void scoreThirdPin(){
     lift.move_absolute(600, 127);
     pros::delay(150);
-    chassis.turnToPoint(23.045, -50, 700, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 20}); // turn to goal
+    chassis.turnToPoint(23.5, -47, 700, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 20}); // turn to goal
     
     pros::delay(300);
     claw.move(0);
-    chassis.moveToPoint(customDist(23.045, -50, 4)[0], customDist(23.045, -50, 4)[1], 700, {.maxSpeed = 127});
+    chassis.moveToPoint(customDist(23.5, -47, 4)[0], customDist(23.5, -47, 4)[1], 700, {.maxSpeed = 127});
     chassis.waitUntilDone();
 
     lift.move_absolute(400, 127); // scores pin
@@ -741,79 +741,72 @@ void scoreThirdPin(){
 }
 
 void loadAndScoreAllianceGoal_2(int i){
-    lift.move_absolute(0, 127);
-    chassis.moveToPoint(57.5, -47.655, 1200, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
-    pros::delay(1200);
-
-    // RESET (both axes) THIS PART IS VERY SLOW
+    // RESET (both axes)
     double Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    double y = -70 + Dy;
-    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    double x = 70 - Dx;
-    chassis.setPose(x, y, chassis.getPose().theta);
+    double y = -70.5 + Dy;
+    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
 
-    pros::delay(125);
+    lift.move_absolute(0, 127);
+    chassis.moveToPoint(57.5, -47, 1200, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
+    chassis.waitUntilDone();
 
-    chassis.turnToHeading(180, 625); // turning into loader
+    // // RESET
+    // Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    // y = -70.5 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+
+    // pros::delay(100);
+
+    chassis.turnToHeading(180, 650); // turning into loader
     claw.move(0); // reset & close claw
-    pros::delay(625);
+    chassis.waitUntilDone();
 
-    // RESET // Isn;t this redundant? We just reset before turning into the loader, now we are resetting again
-    Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
-    x = 70 - Dx;
+    // RESET
+    double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    double x = 70.5 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
     pros::delay(100);
 
     claw.move(127); // spin to grab match load
-    pros::delay(100);
 
-    chassis.moveToPoint(57.5, -59, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
-    chassis.moveToPoint(57.5, -59, 900, {.maxSpeed = 40}); // slow down before approaching loader
+    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 40}); // slow down before approaching loader
     chassis.waitUntilDone();
 
     // RESET
     Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
     x = 70.5 - Dx;
-    chassis.setPose(x, -59, chassis.getPose().theta);
+    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
-    lift.move_absolute(110, 127); 
-    pros::delay(50); 
-    chassis.moveToPoint(57.5, -47, 800, {.forwards = false}); // back out from loader
+    lift.move_absolute(110, 127);
     pros::delay(50);
     lift.move_absolute(840+i*180, 127); // raise lift enough to score
+    chassis.moveToPoint(56.5, -45, 800, {.forwards = false}); // back out from loader
     pros::delay(200);
 
     chassis.turnToHeading(270, 500); // turn to reset before goal
     claw.move(0);
     chassis.waitUntilDone(); // wait till turn is finished to reset
 
-    // RESET (both axes)
-    Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    y = -70 + Dy;
+    // RESET
     Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    x = 70 - Dx;
-    chassis.setPose(x, y, chassis.getPose().theta);
+    x = 70.5 - Dx;
+    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
     pros::delay(125);
 
-    chassis.turnToPoint(30.315, -46.814, 500); // turn to goal
-    pros::delay(550);
+    chassis.turnToPoint(23.545, -46.814, 150); // turn to goal
+    pros::delay(150);
 
-    chassis.moveToPoint(30.315, -46.814, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
-    chassis.moveToPoint(30.315, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
+    chassis.moveToPoint(23.545, -46.814, 1000, {.minSpeed = 40, .earlyExitRange = 13}); // move to goal
+    chassis.moveToPoint(23.545, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
 
     pros::delay(100);
     lift.move_absolute(580+i*180, 127);
     pros::delay(650);
 
-    // RESET (both axes)
-    Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    y = -70 + Dy;
-    Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    x = 70 - Dx;
-    chassis.setPose(x, y, chassis.getPose().theta);
     claw.move(-127); // release pin onto goal
-    pros::delay(200);
+    pros::delay(150);
 }
 
 void loadAndScoreAllianceGoal_3(int i){
@@ -839,7 +832,7 @@ void loadAndScoreAllianceGoal_3(int i){
     // RESET
     if (i==0) {
         Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-        x = 70 - Dx;
+        x = 70.5 - Dx;
         chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
     } else {
         Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
