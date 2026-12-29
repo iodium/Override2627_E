@@ -772,8 +772,8 @@ void loadAndScoreAllianceGoal_2(int i){
 
     claw.move(127); // spin to grab match load
 
-    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
-    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 40}); // slow down before approaching loader
+    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 6.5}); // drive into loader
+    chassis.moveToPoint(57.5, -60.5, 900, {.maxSpeed = 30}); // slow down before approaching loader
     chassis.waitUntilDone();
 
     // RESET
@@ -784,24 +784,24 @@ void loadAndScoreAllianceGoal_2(int i){
     lift.move_absolute(110, 127);
     pros::delay(50);
     lift.move_absolute(840+i*180, 127); // raise lift enough to score
-    chassis.moveToPoint(56.5, -45, 800, {.forwards = false}); // back out from loader
+    chassis.moveToPoint(57.5, -46, 900, {.forwards = false}); // back out from loader
     pros::delay(200);
 
-    chassis.turnToHeading(270, 500); // turn to reset before goal
+    //chassis.turnToHeading(270, 500); // turn to reset before goal
     claw.move(0);
-    chassis.waitUntilDone(); // wait till turn is finished to reset
+    // chassis.waitUntilDone(); // wait till turn is finished to reset
 
     // RESET
-    Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
     x = 70.5 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
     pros::delay(125);
 
-    chassis.turnToPoint(23.545, -46.814, 150); // turn to goal
-    pros::delay(150);
+    chassis.turnToPoint(23.5, -46, 500); // turn to goal
+    pros::delay(500);
 
-    chassis.moveToPoint(30.145, -46.814, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
-    chassis.moveToPoint(30.145, -46.814, 1000, {.maxSpeed = 50}); // slow down before approaching goal
+    chassis.moveToPoint(28.145, -46, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
+    chassis.moveToPoint(28.145, -46, 1000, {.maxSpeed = 50}); // slow down before approaching goal
 
     pros::delay(100);
     lift.move_absolute(580+i*180, 127);
