@@ -683,9 +683,11 @@ void grabSecondPin(){
 void scoreSecondPin(){
     lift.move_absolute(405, 127); // actually raise the lift up after grab
     pros::delay(100);
-    chassis.turnToPoint(23.045, -47.375, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 20}); // turn to goal
+    chassis.turnToPoint(23.045, -47.375, 1000, {.maxSpeed = 127, .minSpeed = 40}); // turn to goal
     pros::delay(300);
     claw.move(0);
+    chassis.waitUntilDone();
+    pros::delay(40);
     chassis.moveToPoint(customDist(23.045, -47.375, 5.5)[0], customDist(23.045, -47.375, 5.5)[1], 1000, {.maxSpeed = 80});
     pros::delay(500);
 
@@ -707,8 +709,9 @@ void scoreSecondPin(){
     pros::delay(100);
 }
 void grabThirdPin(){
-    chassis.moveToPoint(21.774, -22.046, 800, {.forwards = false}); // back out of goal
-    chassis.turnToPoint(45, -46, 900, {.maxSpeed = 115, .minSpeed = 30, .earlyExitRange = 12}); // turn to 3rd pin/cup
+    chassis.moveToPoint(chassis.getPose().x, -22.046, 800, {.forwards = false}); // back out of goal
+    chassis.waitUntilDone();
+    chassis.turnToPoint(45, -46, 900, {.maxSpeed = 115, .minSpeed = 10}); // turn to 3rd pin/cup
     lift.move_absolute(0, 127);
 
     chassis.moveToPoint(45, -46, 1200, {.maxSpeed = 60, .minSpeed = 40, .earlyExitRange = 8});
@@ -746,10 +749,13 @@ void loadAndScoreAllianceGoal_2(int i){
     // RESET (both axes)
     double Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
     double y = -70.5 + Dy;
-    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    //RESET
+    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    double x = 70.5 - Dx;
+    chassis.setPose(x, y, chassis.getPose().theta);
 
     lift.move_absolute(0, 127);
-    chassis.moveToPoint(57.5, chassis.getPose().y, 1200, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
+    chassis.moveToPoint(59, chassis.getPose().y, 1300, {.forwards = false, .maxSpeed = 80}); // back out from goal 2
     chassis.waitUntilDone();
 
     // // RESET
@@ -759,32 +765,29 @@ void loadAndScoreAllianceGoal_2(int i){
 
     // pros::delay(100);
 
-    chassis.turnToHeading(180, 650); // turning into loader
+    chassis.turnToPoint(60, -60, 650); // turning into loader
     claw.move(0); // reset & close claw
     chassis.waitUntilDone();
 
-    // RESET
-    double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
-    double x = 70.5 - Dx;
-    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+    
 
     pros::delay(100);
 
     claw.move(127); // spin to grab match load
 
-    chassis.moveToPoint(57.5, -60.5, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 6.5}); // drive into loader
-    chassis.moveToPoint(57.5, -60.5, 900, {.maxSpeed = 30}); // slow down before approaching loader
+    chassis.moveToPoint(60, -60, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    chassis.moveToPoint(60, -60, 900, {.maxSpeed = 30}); // slow down before approaching loader
     chassis.waitUntilDone();
 
     // RESET
-    Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
-    x = 70.5 - Dx;
-    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+    // double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    // double x = 70.5 - Dx;
+    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
 
     lift.move_absolute(110, 127);
     pros::delay(50);
     lift.move_absolute(840+i*180, 127); // raise lift enough to score
-    chassis.moveToPoint(57.5, -46, 900, {.forwards = false}); // back out from loader
+    chassis.moveToPoint(59, -46, 900, {.forwards = false}); // back out from loader
     pros::delay(200);
 
     //chassis.turnToHeading(270, 500); // turn to reset before goal
@@ -792,9 +795,9 @@ void loadAndScoreAllianceGoal_2(int i){
     // chassis.waitUntilDone(); // wait till turn is finished to reset
 
     // RESET
-    Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
-    x = 70.5 - Dx;
-    chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+    // Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    // x = 70.5 - Dx;
+    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
     pros::delay(125);
 
     chassis.turnToPoint(23.5, -46, 500); // turn to goal
