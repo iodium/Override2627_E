@@ -803,7 +803,7 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.turnToPoint(23.5, -46, 500); // turn to goal
     pros::delay(500);
 
-    chassis.moveToPoint(28.145, -46, 1000, {.maxSpeed = 127, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
+    chassis.moveToPoint(28.145, -46, 1000, {.maxSpeed = 127, .minSpeed = 0, .earlyExitRange = 13}); // move to goal
     chassis.moveToPoint(28.145, -46, 1000, {.maxSpeed = 50}); // slow down before approaching goal
 
     pros::delay(100);
