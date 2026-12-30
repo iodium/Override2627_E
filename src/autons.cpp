@@ -3,7 +3,6 @@
 #include "pros/misc.h"
 #include <cmath>
 #include <iostream>
-#include <numeric>
 #include <map>
 
 std::string_view s = "s";
@@ -47,6 +46,33 @@ void waitLift(double target, double tolerance = 10, int timeout = 1000) {
         if (pros::millis() - start > 100 && std::fabs(lift.get_actual_velocity()) < 5) break;
         pros::delay(10);
     }
+}
+
+void tempContReset(double destx, double desty, Sensor& s, int wall) {
+
+    double distToPoint = std::pow(std::pow(chassis.getPose().x - destx, 2) + std::pow(chassis.getPose().y - desty, 2), 0.5);
+    while (distToPoint > 3 && chassis.isInMotion()) {
+        // RESET
+        double Dx = getResetDistance(s, wall, chassis.getPose().theta);
+        double x = 70.5 - Dx;
+        lemlib::Pose cp = chassis.getPose(); // (current pose)
+
+        double diff = std::fabs(x - cp.x); // distance from sensor's position to current odom position
+        if (diff < 5) { // only do it if the reading is reasonable
+            double nx = 0.3 * (x - cp.x) + cp.x;
+            chassis.setPose(nx, chassis.getPose().y, chassis.getPose().theta);
+        }
+
+        distToPoint = std::pow(std::pow(cp.x - destx, 2) + std::pow(cp.y - desty, 2), 0.5);
+
+        pros::delay(50);
+    }
+}
+
+void startContResetTask(double destx, double desty, Sensor& s, int wall) {
+    pros::Task task([destx, desty, &s, wall] {
+        tempContReset(destx, desty, s, wall);
+    }, TASK_PRIORITY_DEFAULT + 1);   
 }
 
 void left4pinFaster(bool redTeam) {
@@ -766,14 +792,15 @@ void loadAndScoreAllianceGoal_2(int i){
 
     chassis.turnToPoint(60, -60, 550); // turning into loader
     claw.move(0); // reset & close claw
-
-    
-
     pros::delay(100);
 
     claw.move(127); // spin to grab match load
 
     chassis.moveToPoint(60, -60, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    
+    pros::delay(25);
+    startContResetTask(60, -60, leftSensor, 1);
+    
     chassis.moveToPoint(60, -60, 900, {.maxSpeed = 30}); // slow down before approaching loader
     chassis.waitUntilDone();
 
@@ -800,7 +827,7 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.turnToPoint(23.5, -45, 500); // turn to goal
 
     chassis.moveToPoint(28.145, -45, 1000, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
-    chassis.moveToPoint(28.145, -45, 1000, {.maxSpeed = 50}); // slow down before approaching goal
+    chassis.moveToPoint(28.145, -45, 1000, {.maxSpeed = 40}); // slow down before approaching goal
 
     pros::delay(100);
     lift.move_absolute(580+i*180, 127);
