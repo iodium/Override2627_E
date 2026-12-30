@@ -16,7 +16,7 @@ double x;
 uint32_t startTime;
 bool toggleDone;
 std::map<double, double> readings;
-// // This is stupid
+
 std::vector<double> customDist(double x, double y, double distLess) {
     double cx = chassis.getPose().x;
     double cy = chassis.getPose().y;
@@ -768,12 +768,9 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.turnToPoint(60, -60, 650); // turning into loader
     claw.move(0); // reset & close claw
     chassis.waitUntilDone();
-
-    
-
     pros::delay(100);
 
-    claw.move(127); // spin to grab match load
+    claw.move(127); // start spinning to grab match load
 
     chassis.moveToPoint(60, -60, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
     chassis.moveToPoint(60, -60, 900, {.maxSpeed = 30}); // slow down before approaching loader
