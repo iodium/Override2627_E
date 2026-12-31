@@ -776,29 +776,30 @@ void loadAndScoreAllianceGoal_2(int i){
     double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
     double x = 70.5 - Dx;
     chassis.setPose(x, y, chassis.getPose().theta);
-    lemlib::Pose patGoal = chassis.getPose();
     pros::delay(100);
-    
+
     lift.move_absolute(0, 127);
-    chassis.moveToPoint(58.5, -47.122, 1000, {.forwards = false}); // back out from goal 2
+
+    chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
     chassis.waitUntilDone();
 
-    // RESET
-    Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    y = -70.5 + Dy;
-    y = (y + patGoal.y) / 2;
-    chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
-    pros::delay(100);
 
-    chassis.turnToPoint(58.5, -59.5, 600); // turning into loader
+    // vvv need this for later, was commented out in old version
+    // // RESET
+    // Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    // y = -70.5 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // pros::delay(100);
+
+    chassis.turnToPoint(58.5, -59.5, 550); // turning into loader
     claw.move(0); // reset & close claw
-    chassis.waitUntilDone();
+    pros::delay(100);
 
     claw.move(127); // start spinning to grab match load
 
-    chassis.moveToPoint(58.5, -59.5, 800, {.maxSpeed = 80}); // drive into loader
+    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
     pros::delay(25);
-    startContResetTask(58.5, -59.5, leftSensor, 1);
+    startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x value while driving
     chassis.waitUntilDone();
 
     // RESET
@@ -809,12 +810,10 @@ void loadAndScoreAllianceGoal_2(int i){
     lift.move_absolute(110, 127);
     pros::delay(50);
     lift.move_absolute(840+i*180, 127); // raise lift enough to score
-    chassis.moveToPoint(59, -45, 760, {.forwards = false}); // back out from loader
+    chassis.moveToPoint(58.5, -45, 760, {.forwards = false}); // back out from loader
     pros::delay(500);
 
-    //chassis.turnToHeading(270, 500); // turn to reset before goal
     claw.move(0);
-    // chassis.waitUntilDone(); // wait till turn is finished to reset
 
     // RESET
     // Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
