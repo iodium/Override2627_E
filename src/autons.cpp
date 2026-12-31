@@ -759,8 +759,7 @@ void scoreThirdPin(){
     chassis.waitUntilDone();
 
     lift.move_absolute(400, 127); // scores pin
-
-    // RESET
+    
     double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
     double x = 70.5 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
@@ -780,7 +779,7 @@ void loadAndScoreAllianceGoal_2(int i){
     chassis.setPose(x, y, chassis.getPose().theta);
     pros::delay(100);
     lift.move_absolute(0, 127);
-    chassis.moveToPoint(59, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
+    chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
     chassis.waitUntilDone();
 
     // // RESET
@@ -790,18 +789,18 @@ void loadAndScoreAllianceGoal_2(int i){
 
     // pros::delay(100);
 
-    chassis.turnToPoint(60, -60, 550); // turning into loader
+    chassis.turnToPoint(58.5, -59, 550); // turning into loader
     claw.move(0); // reset & close claw
     pros::delay(100);
 
     claw.move(127); // spin to grab match load
 
-    chassis.moveToPoint(60, -60, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
     
     pros::delay(25);
-    startContResetTask(60, -60, leftSensor, 1);
+    startContResetTask(58.5, -59, leftSensor, 1);
     
-    chassis.moveToPoint(60, -60, 900, {.maxSpeed = 30}); // slow down before approaching loader
+    chassis.moveToPoint(58.5, -59, 900, {.maxSpeed = 30}); // slow down before approaching loader
     chassis.waitUntilDone();
 
     // RESET
@@ -812,7 +811,7 @@ void loadAndScoreAllianceGoal_2(int i){
     lift.move_absolute(110, 127);
     pros::delay(50);
     lift.move_absolute(840+i*180, 127); // raise lift enough to score
-    chassis.moveToPoint(59, -45, 760, {.forwards = false}); // back out from loader
+    chassis.moveToPoint(58.5, -45, 760, {.forwards = false}); // back out from loader
     pros::delay(500);
 
     //chassis.turnToHeading(270, 500); // turn to reset before goal
