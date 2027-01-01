@@ -1,5 +1,7 @@
 #pragma once
 #include "main.h"
+#include "localization.hpp"
+#include "motionProfile.hpp"
 #include "pros/misc.h"
 #include <cmath>
 #include <iostream>
@@ -27,15 +29,6 @@ std::vector<double> customDist(double x, double y, double distLess) {
     double drivey = (hyp - distLess) * sin(theta);
     std::vector<double> p = {cx + drivex, cy + drivey};
     return p;
-}
-double getResetDistance(Sensor& s, int wall, double theta) {
-    double beam = s.sensor.get() / 25.4;   // mm -> inches
-    double w = wall * 90;
-    double toRad = M_PI / 180.0;
-    double beamPart    = beam * cos((theta + s.angle - w) * toRad);
-    double forwardPart = s.forward  * cos((theta - w) * toRad);
-    double rightPart   = s.right  * cos((theta + 90 - w) * toRad);
-    return beamPart + forwardPart + rightPart;
 }
 
 void waitLift(double target, double tolerance = 10, int timeout = 1000) {
@@ -770,42 +763,67 @@ void scoreThirdPin(){
 }
 
 void loadAndScoreAllianceGoal_2(int i){
-    // RESET (both axes)
-    double Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    double y = -70.5 + Dy;
-    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
-    double x = 70.5 - Dx;
-    chassis.setPose(x, y, chassis.getPose().theta);
-    pros::delay(100);
-
-    lift.move_absolute(0, 127);
-
-    chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
-    chassis.waitUntilDone();
-
-
-    // vvv need this for later, was commented out in old version
-    // // RESET
-    // Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
-    // y = -70.5 + Dy;
-    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // // RESET (both axes)
+    // double Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    // double y = -70.5 + Dy;
+    // double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    // double x = 70.5 - Dx;
+    // chassis.setPose(x, y, chassis.getPose().theta);
     // pros::delay(100);
 
-    chassis.turnToPoint(58.5, -59.5, 550); // turning into loader
-    claw.move(0); // reset & close claw
-    pros::delay(100);
+    // lift.move_absolute(0, 127);
 
-    claw.move(127); // start spinning to grab match load
+    // chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
+    // chassis.waitUntilDone();
 
-    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
-    pros::delay(25);
-    startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x coord while driving
+
+    // // vvv need this for later, was commented out in old version
+    // // // RESET
+    // // Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    // // y = -70.5 + Dy;
+    // // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // // pros::delay(100);
+
+    // chassis.turnToPoint(58.5, -59.5, 550); // turning into loader
+    // claw.move(0); // reset & close claw
+    // pros::delay(100);
+
+    // claw.move(127); // start spinning to grab match load
+
+    // chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    // pros::delay(25);
+    // startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x coord while driving
+    // chassis.waitUntilDone();
+
+    // // RESET
+    // // double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    // // double x = 70.5 - Dx;
+    // // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+
+    // ^^^^ OLD
+
+    // still at goal here
+    resetFromWall(leftSensor, 2, 3); // reset only y value while at the goal
+    lift.move_absolute(0, 127);
+
+    //back out from goal, keep fixing y while driving
+    chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80}); // start moving backward
+    startWallCorrection(leftSensor, 2);
     chassis.waitUntilDone();
 
-    // RESET
-    // double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
-    // double x = 70.5 - Dx;
-    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+    resetFromWall(backSensor, 1); // reset the x after getting close to wall
+    // backsensor's kinda chopped so this should only be done when close
+
+    chassis.turnToHeading(180, 550);
+    claw.move(0); // reset & close claw
+    pros::delay(100);
+    claw.move(127); // start moving claw to intake pin
+
+    driveStraight(58.5, -57, 180, 1500, {.sensor = &leftSensor, .wall = 1});
+    // does wallcorrection on its own
+    pros::delay(200);
+
+    // ^^^^^ NEW CODE 
 
     lift.move_absolute(110, 127);
     pros::delay(50);

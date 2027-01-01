@@ -1,4 +1,5 @@
 #include "main.h"
+#include "tests.hpp"
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/motors.hpp"
@@ -137,7 +138,12 @@ void competition_initialize() {}
  */
 void autonomous() {
 	doinker.retract();
+	// testDrive(); return;
+	// testLoader(); return;
 	skills(true);
+
+
+	
 	// left4pinFaster(true);
 	// chassis.setPose(0, 0, 0);
 	// chassis.moveToPoint(0, 12, 2000);
@@ -247,6 +253,7 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+	// testHeading();
 	currentMode = "opcontrol";
 
 	currentMode = "opcontrol";
