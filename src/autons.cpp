@@ -797,9 +797,9 @@ void loadAndScoreAllianceGoal_2(int i){
 
     claw.move(127); // start spinning to grab match load
 
-    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
     pros::delay(25);
-    startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x value while driving
+    startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x coord while driving
     chassis.waitUntilDone();
 
     // RESET
