@@ -140,6 +140,8 @@ void autonomous() {
 	doinker.retract();
 	// testDrive(); return;
 	// testLoader(); return;
+	
+	
 	skills(true);
 
 
@@ -254,6 +256,10 @@ void autonomous() {
  */
 void opcontrol() {
 	// testHeading();
+
+
+
+
 	currentMode = "opcontrol";
 
 	currentMode = "opcontrol";
@@ -316,8 +322,7 @@ void opcontrol() {
 			}
 			clawIn = !clawIn; // switch state of clawIn
 		}
-
-		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
 			if (!clawOut) {
 				claw.move(-80);
 				clawIn = false; // no longer moving inward, so skip the voltage check
@@ -327,9 +332,9 @@ void opcontrol() {
 			}
 			clawOut = !clawOut;
 		}
-		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
 			doinker.toggle();
-		}	
+		}
 		else {
 			liftStop(); // if nothing is held, lift stays stopped
 		}

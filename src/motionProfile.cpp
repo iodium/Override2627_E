@@ -9,9 +9,9 @@
 
 // ---------- PLACEHOLDERS: measure these with measureDrive() ----------
 // They turn a planned speed into motor power (-127 to 127).
-const double kS = 8;    // power needed just to beat friction
-const double kV = 1.96; // power per in/s (127 power / 64.8 in/s calculated top speed)
-const double kA = 0.15; // extra power per in/s^2 while speeding up
+const double kS = 20.5;    // power needed just to beat friction
+const double kV = 1.349; // power per in/s (127 power / 64.8 in/s calculated top speed)
+const double kA = 0.162; // extra power per in/s^2 while speeding up
 
 // ---------- Tuning ----------
 const double SPEED_KP = 3; // extra power for each in/s we're too slow
@@ -31,6 +31,12 @@ const int STUCK_TIME = 300;      // ms of not moving before we give up
 
 // Real forward speed in in/s, from the tracking wheel. Negative = backing up.
 static double getRealSpeed() { return lemlib::getLocalSpeed().y; }
+
+// Waits for any LemLib move to finish. We can't use chassis.waitUntilDone() here,
+// because it waits forever if LemLib hasn't made a move yet.
+static void waitForLemLib() {
+    while (chassis.isInMotion()) pros::delay(10);
+}
 
 static void setPower(double left, double right) {
     // if one side is over 127, shrink both so the robot still turns correctly
@@ -91,7 +97,7 @@ static void printLog(const std::vector<LogLine>& log) {
 }
 
 double driveStraight(double x, double y, double heading, int timeout, DriveSettings settings) {
-    chassis.waitUntilDone(); // never run at the same time as a LemLib move
+    waitForLemLib(); // never run at the same time as a LemLib move
 
     double h = heading * M_PI / 180;
     lemlib::Pose pose = chassis.getPose();
@@ -144,13 +150,14 @@ double driveStraight(double x, double y, double heading, int timeout, DriveSetti
     setPower(0, 0);
     printLog(log);
     printf("driveStraight: %s, %.2f in left, at (%.2f, %.2f, %.1f)\n", reason, left, pose.x, pose.y, pose.theta);
+    pros::lcd::print(3, "Drive: %s, %.2f in left", reason, left);
     return left;
 }
 
 // ---------- Measuring kS, kV and kA ----------
 
 void measureDrive() {
-    chassis.waitUntilDone();
+    waitForLemLib();
 
     // kS: raise the power slowly until the robot starts to move
     double measuredS = 0;
@@ -177,6 +184,7 @@ void measureDrive() {
     for (int i = 100; i < 120; i++) finalSpeed += speeds[i] / 20;
     if (finalSpeed < 1) {
         printf("measureDrive: the robot barely moved, try again\n");
+        pros::lcd::print(0, "Barely moved. kS = %.1f, speed = %.2f", measuredS, finalSpeed);
         return;
     }
     double measuredV = (testPower - measuredS) / finalSpeed;
@@ -188,4 +196,7 @@ void measureDrive() {
     double measuredA = measuredV * seconds;
 
     printf("measureDrive: kS = %.2f, kV = %.3f, kA = %.3f\n", measuredS, measuredV, measuredA);
+    pros::lcd::print(0, "kS = %.2f", measuredS);
+    pros::lcd::print(1, "kV = %.3f", measuredV);
+    pros::lcd::print(2, "kA = %.3f", measuredA);
 }

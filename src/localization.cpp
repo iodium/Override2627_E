@@ -25,7 +25,7 @@ const double MAX_ANGLE = 15;
 const double DRIVING_MAX_CHANGE = 2.5;
 
 // While driving: how much of each fix to apply. 0.3 = move 30% of the way.
-const double DRIVING_BLEND = 0.3;
+const double DRIVING_BLEND = 0.4;
 
 // ---------- Small helpers (only used in this file) ----------
 
