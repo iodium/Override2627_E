@@ -905,7 +905,7 @@ void scoreFinalPin(bool redTeam){
     x = 70.5 - Dx;
     chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
     chassis.turnToPoint(0, chassis.getPose().y, 600);
-    chassis.moveToPoint(chassis.getPose().x+7, chassis.getPose().y, 700, {.forwards = false}); // drive into toggle
+    chassis.moveToPoint(chassis.getPose().x+10, chassis.getPose().y, 700, {.forwards = false}); // drive into toggle
 
     chassis.waitUntilDone();
     startTime = pros::millis(); // code block for flipping toggle (again)
