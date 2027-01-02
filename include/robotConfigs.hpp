@@ -7,6 +7,10 @@ extern pros::Controller controller;
 
 extern pros::Motor claw;
 extern pros::ADIPneumatics doinker;
+extern lemlib::TrackingWheel vertical_tracking_wheel;
+extern lemlib::TrackingWheel horizontal_tracking_wheel;
+extern pros::Rotation vertical_encoder;
+extern pros::Rotation horizontal_encoder;
 
 extern pros::v5::Distance clawSensor;
 extern Sensor frontSensor;

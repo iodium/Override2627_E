@@ -3,6 +3,7 @@
 #include "pros/motors.h"
 #include "pros/motors.hpp"
 #include <bits/stdc++.h>
+#include <math.h>
 #include <iostream>
 
 // Only screen_task may call pros::lcd functions. LLEMU/LVGL has no locking, so
@@ -83,27 +84,31 @@ void initialize() {
 
 	colorSensor.set_led_pwm(100); // set led brightness for color sensor
 
-	// pros::Task screen_task([&]() {
-	// 	while (true) {
-	// 		pros::lcd::print(0, "clawCheckingTime: %d", clawCheckingTime); // x
+	pros::Task screen_task([&]() {
+		while (true) {
+			// pros::lcd::print(0, "clawCheckingTime: %d", clawCheckingTime); // x
 
-	// 		pros::lcd::print(3, "checkingClaw: %d", checkingClaw); // x
+			// pros::lcd::print(3, "checkingClaw: %d", checkingClaw); // x
 
-	// 		pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
-	// 		pros::lcd::print(2, "Current: %d", claw.get_current_draw()); // x
+			// pros::lcd::print(1, "Volts: %.5f", claw.get_voltage() / 1000.0); // x
+			// pros::lcd::print(2, "Current: %d", claw.get_current_draw()); // x
 
-	// 		// print robot location to the brain screen
-	// 		// pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
-	// 		// pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
-	// 		// pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
-	// 		// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
-	// 		// // pros::lcd::print(3, "MODE: %s", currentMode);
-	// 		// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
-	// 		// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
-	// 		// // // delay to save resources
-	// 		pros::delay(50);
-	// 	}
-	//});
+			// print robot location to the brain screen
+			pros::lcd::print(0, "X: %.5f", chassis.getPose().x); // x
+			pros::lcd::print(1, "Y: %.5f", chassis.getPose().y); // y
+			pros::lcd::print(2, "Theta: %.5f", chassis.getPose().theta); // heading
+			pros::lcd::print(3, "Encoder: %f", vertical_tracking_wheel.getDistanceTraveled());
+			pros::lcd::print(4, "Encoder: %f", horizontal_tracking_wheel.getDistanceTraveled());
+			pros::lcd::print(5, "Rotational Sensor: %f", 2*M_PI*vertical_encoder.get_position() / (360.0*100.0));
+
+			// pros::lcd::print(4, "raw: %d", toggleSensor.get_angle() / 100);
+			// // pros::lcd::print(3, "MODE: %s", currentMode);
+			// // pros::lcd::print(7, "R1:%d R2:%d", controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1),
+			// //                  controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
+			// // // delay to save resources
+			pros::delay(50);
+		}
+	});
 }
 
 /**
