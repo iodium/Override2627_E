@@ -1,0 +1,63 @@
+void loadAndScoreAllianceGoal_2(int i){
+    // RESET (both axes)
+    double Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    double y = -70.5 + Dy;
+    double Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+    double x = 70.5 - Dx;
+    chassis.setPose(x, y, chassis.getPose().theta);
+    pros::delay(100);
+
+    lift.move_absolute(0, 127);
+
+    chassis.moveToPoint(58.5, chassis.getPose().y, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 0.1}); // back out from goal 2
+    chassis.waitUntilDone();
+
+
+    // vvv need this for later, was commented out in old version
+    // // RESET
+    // Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+    // y = -70.5 + Dy;
+    // chassis.setPose(chassis.getPose().x, y, chassis.getPose().theta);
+    // pros::delay(100);
+
+    chassis.turnToPoint(58.5, -59.5, 550); // turning into loader
+    claw.move(0); // reset & close claw
+    pros::delay(100);
+
+    claw.move(127); // start spinning to grab match load
+
+    chassis.moveToPoint(58.5, -59, 800, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 5}); // drive into loader
+    pros::delay(25);
+    startContResetTask(58.5, -59, leftSensor, 1); // keep consistent x coord while driving
+    chassis.waitUntilDone();
+
+    // RESET
+    // double Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    // double x = 70.5 - Dx;
+    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+
+    lift.move_absolute(110, 127);
+    pros::delay(50);
+    lift.move_absolute(840+i*180, 127); // raise lift enough to score
+    chassis.moveToPoint(58.5, -45, 760, {.forwards = false}); // back out from loader
+    pros::delay(500);
+
+    claw.move(0);
+
+    // RESET
+    // Dx = getResetDistance(leftSensor, 1, chassis.getPose().theta);
+    // x = 70.5 - Dx;
+    // chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+
+    chassis.turnToPoint(23.5, -45, 500); // turn to goal
+
+    chassis.moveToPoint(28.145, -45, 1000, {.maxSpeed = 100, .minSpeed = 40, .earlyExitRange = 13}); // move to goal
+    chassis.moveToPoint(28.145, -45, 1000, {.maxSpeed = 40}); // slow down before approaching goal
+
+    pros::delay(100);
+    lift.move_absolute(580+i*180, 127);
+    pros::delay(300);
+
+    claw.move(-127); // release pin onto goal
+    pros::delay(150);
+}

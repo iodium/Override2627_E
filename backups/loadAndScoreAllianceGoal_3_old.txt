@@ -1,0 +1,63 @@
+void loadAndScoreAllianceGoal_3(int i){
+    double Dx;
+    double x;
+    double Dy;
+    double y;
+
+    if (i == 0) { // On the first iteration, we start out of goal 2, otherwise we start out of goal 3
+        // RESET (both axes)
+        Dy = getResetDistance(leftSensor, 2, chassis.getPose().theta);
+        y = -70.5 + Dy;
+        Dx = getResetDistance(backSensor, 1, chassis.getPose().theta);
+        x = 70.5 - Dx;
+        chassis.setPose(x, y, chassis.getPose().theta);
+        pros::delay(100);
+        chassis.moveToPoint(58.5, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
+        pros::delay(200);
+        claw.move(0);
+        //lift.move_absolute(0, 127);
+        pros::delay(700);
+    } else {
+        // RESET (both axes)
+        Dx = getResetDistance(rightSensor, 1, chassis.getPose().theta);
+        x = 70.5 - Dx;
+        chassis.setPose(x, chassis.getPose().y, chassis.getPose().theta);
+        pros::delay(100);
+        chassis.moveToPoint(58.5, -47.655, 900, {.forwards = false, .maxSpeed = 90}); //back out of goal
+        lift.move_absolute(0, 127);
+        pros::delay(900);
+    }
+
+    chassis.turnToPoint(58.5, -59.5, 700);
+    chassis.moveToPoint(58.5, -59.5, 800); // drive into loader
+    pros::delay(25);
+    startContResetTask(58.5, -59.5, leftSensor, 1);
+    claw.move(127); // grab match load
+    chassis.waitUntilDone();
+    pros::delay(300);
+    lift.move_absolute(100, 127);
+
+    chassis.moveToPoint(58.5, -47, 800, {.forwards = false}); // back out from loader
+    pros::delay(400);
+    if (i != 0) {
+        lift.move_absolute(270+210*i, 127);
+    }
+    else {
+        lift.move_absolute(135, 127);
+    }
+        
+    chassis.turnToPoint(49.965, -28.465, 700, {.minSpeed = 40, .earlyExitRange = 15}); // turn to goal
+    chassis.moveToPoint(49.965, -28.465, 1000, {.minSpeed = 40}); // move to goal
+    chassis.waitUntilDone();
+
+     if (i != 0) {
+        lift.move_absolute(150+i*200, 127);
+    }
+    else {
+        lift.move_absolute(0, 127);
+    }
+
+    pros::delay(400);
+    claw.move(-127); // release pin onto goal
+    pros::delay(100);
+}

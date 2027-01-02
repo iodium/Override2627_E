@@ -1,4 +1,5 @@
 #include "main.h"
+#include "tests.hpp"
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/motors.hpp"
@@ -142,7 +143,14 @@ void competition_initialize() {}
  */
 void autonomous() {
 	doinker.retract();
+	// testDrive(); return;
+	// testLoader(); return;
+	
+	
 	skills(true);
+
+
+	
 	// left4pinFaster(true);
 	// chassis.setPose(0, 0, 0);
 	// chassis.moveToPoint(0, 12, 2000);
@@ -252,6 +260,11 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+	// testHeading();
+
+
+
+
 	currentMode = "opcontrol";
 
 	currentMode = "opcontrol";
@@ -314,7 +327,6 @@ void opcontrol() {
 			}
 			clawIn = !clawIn; // switch state of clawIn
 		}
-
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
 			if (!clawOut) {
 				claw.move(-127);
@@ -327,7 +339,7 @@ void opcontrol() {
 		}
 		else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
 			doinker.toggle();
-		}	
+		}
 		else {
 			liftStop(); // if nothing is held, lift stays stopped
 		}
